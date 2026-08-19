@@ -1,628 +1,829 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Diamond, Icon, IconName } from "../components/icons";
-import { homeFaq } from "../data/faq";
 import LeadForm from "../components/LeadForm";
-import { AccItem, CtaLink, FounderPhoto, Marquee, Modal, Reveal, SectionHead, Stat, useInView, usePageMeta } from "../components/ui";
+import {
+  AccItem,
+  CtaLink,
+  FounderPhoto,
+  Marquee,
+  Modal,
+  Reveal,
+  SectionHead,
+  Stat,
+  useInView,
+  usePageMeta,
+} from "../components/ui";
+import { homeFaq } from "../data/faq";
 
 /* ---------- данные блоков ---------- */
 
-const FIT = [
-  "Выручка стабильно от 100 000 BYN/мес, штат 10-100 человек — есть что масштабировать",
-  "Маркетинг «вроде работает», но рост упёрся в потолок: нет системы, только разрозненные каналы",
-  "Устали управлять фрилансерами и агентствами: задачи делаются, а ответственности нет",
-  "Готовы строить систему 12 месяцев, а не ждать «лиды к пятнице»",
-  "Важно, чтобы знания, регламенты и аккаунты остались в компании, а не у подрядчика",
+const FITS = [
+  "Компания со штатом 50-100 человек",
+  "Маркетинг держится на одном человеке или не работает совсем",
+  "Пробовали агентства и получили отчёты по кликам, а не продажи",
+  "Нанимали «гуру» после вебинаров и слили бюджет",
+  "У собственника нет времени управлять маркетингом лично",
 ];
 
-const NOFIT = [
-  "Нужен «быстрый результат» без разбора продукта, маржи и воронки",
-  "Бюджет на маркетинг меньше 3 000 BYN в месяц",
-  "Ожидаете результат без участия собственника",
-  "Ищете исполнителей отдельных задач, а не систему",
-  "Компании меньше года или нет стабильной выручки",
-];
-
-const MODULES: { icon: IconName; title: string; count: number; items: string[] }[] = [
-  {
-    icon: "megaphone",
-    title: "Маркетинг",
-    count: 12,
-    items: ["Стратегия и позиционирование", "Медиапланирование", "Контекстная реклама", "Таргетированная реклама", "SEO", "Контент и SMM", "Email-маркетинг", "Акции и спецпроекты"],
-  },
-  {
-    icon: "code",
-    title: "IT и автоматизация",
-    count: 8,
-    items: ["Сайт и посадочные страницы", "Внедрение и настройка CRM", "Интеграции и API", "Коллтрекинг и сквозная аналитика", "Чат-боты и сценарии", "Автоматизация отчётности"],
-  },
-  {
-    icon: "chart",
-    title: "Аналитика",
-    count: 6,
-    items: ["Сквозная аналитика «источник → сделка»", "Юнит-экономика", "Сегментация и портреты клиентов", "A/B-тесты", "Дашборды и отчётность", "План-факт по выручке"],
-  },
-  {
-    icon: "pen",
-    title: "Дизайн",
-    count: 9,
-    items: ["Брендбук и айдентика", "Упаковка рекламных кампаний", "Дизайн сайта и лендингов", "Креативы для performance", "Презентации и коммерческие предложения", "Дизайн соцсетей"],
-  },
-];
-
-const CMP_SHORT: { c: string; staff: string; agency: string; gk: string }[] = [
-  { c: "Стоимость в месяц", staff: "20 000-30 000 BYN + налоги с ФОТ", agency: "от 5 000 BYN за одну услугу", gk: "Фикс 10 000 BYN за систему целиком" },
-  { c: "Скорость запуска", staff: "4-6 месяцев найма и притирки", agency: "2-4 недели на отдельную услугу", gk: "90 дней до работающей системы" },
-  { c: "Ответственность за результат", staff: "На собственнике", agency: "За свои задачи, не за выручку", gk: "На Gruzer & Ko: план-факт ежемесячно" },
-  { c: "Знания остаются в компании", staff: "Да, пока человек не уволился", agency: "Нет — уходят с подрядчиком", gk: "Да: регламенты и база знаний с 1-го дня" },
-  { c: "Масштабирование и сокращение", staff: "Болезненно: найм / увольнение", agency: "Только пересмотр договора", gk: "Гибко, по этапам развития системы" },
-];
-
-const CMP_FULL: string[][] = [
-  ["Стоимость в месяц", "20 000-30 000 BYN", "от 5 000 BYN за услугу", "Фикс 10 000 BYN"],
-  ["Налоги с ФОТ и найм", "~34% сверх зарплат + время на найм", "Нет, но и системы нет", "Включены в фикс"],
-  ["Скорость запуска", "4-6 месяцев", "2-4 недели на услугу", "90 дней до системы"],
-  ["Стратегия", "Если наняли сильного директора", "Редко и за отдельные деньги", "Входит в фикс"],
-  ["Ответственность за результат", "На собственнике", "За выполненные задачи", "План-факт по выручке"],
-  ["Команда", "6 человек = 6 зарплат", "Узкие специалисты по услугам", "6 ролей внутри команды"],
-  ["Отчётность", "Как договоритесь", "По форме агентства", "4 уровня: неделя / месяц / квартал / год"],
-  ["Знания в компании", "Уходят с сотрудниками", "Уходят с подрядчиком", "Регламенты и база знаний — ваши"],
-  ["Масштабирование", "Новый найм, месяцы", "Новый договор", "По этапам, внутри модели"],
-  ["Расставание", "Увольнения и потеря знаний", "Потеря наработок", "Всё остаётся у вас + право выкупа"],
+const UNFITS = [
+  "Микробизнес и стартапы без бюджета",
+  "Тем, кто ищет «только SMM за 2000 BYN»",
+  "Тем, кто ждёт рост продаж на 300% за месяц",
 ];
 
 const STAGES = [
-  { n: "01", t: "Диагностика", term: "Неделя 1", d: "Погружаемся в бизнес: продукт, маржа, клиенты, текущая воронка и цифры. Смотрим, где теряются деньги и где лежит рост.", out: "Диагноз и план на 90 дней" },
-  { n: "02", t: "Сборка", term: "Недели 2-4", d: "Собираем команду под задачу, утверждаем стратегию, запускаем ключевые каналы, настраиваем CRM, коллтрекинг и аналитику.", out: "Каналы в работе, CRM ведёт лиды" },
-  { n: "03", t: "Работа", term: "Месяцы 2-6", d: "Система работает в цикле «план — исполнение — анализ»: кампании, контент, обработка заявок. Еженедельные флэш-отчёты и план-факт.", out: "Первые измеримые результаты" },
-  { n: "04", t: "Автоматизация", term: "Месяцы 6-9", d: "Всё, что стабильно работает, автоматизируем: сценарии, интеграции, дашборды, регламенты. Снижаем зависимость от «ручного управления».", out: "Процессы работают без героизма" },
-  { n: "05", t: "Передача", term: "Месяцы 9-12", d: "Обучаем ваших сотрудников, передаём регламенты и базу знаний, готовим систему к выкупу. Вы решаете: выкупаете или остаётесь в аренде.", out: "Система готова к передаче вам" },
+  {
+    t: "Диагностика и аудит",
+    term: "бесплатный созвон 30 мин",
+    d: "Сначала созваниваемся на 30 минут. Это бесплатно. Понимаем, подходим ли мы друг другу по масштабу. Если да – делаем глубокий экспресс-аудит. Он платный, но если после него вы берёте отдел, стоимость аудита идёт в зачёт первого месяца.",
+  },
+  {
+    t: "Сборка отдела",
+    term: "2-4 недели",
+    d: "Подбираем команду под задачи клиента. Обучаем тонкостям продукта. Выстраиваем процессы. Запускаем.",
+  },
+  {
+    t: "Работа и оптимизация",
+    term: "10-11 месяцев",
+    d: "Команда работает автономно, управляет Сергей Грузер. Тестируем гипотезы, ошибаемся, корректируем. Клиент видит цифры и отчёты, не лезет в операционку.",
+  },
+  {
+    t: "Автоматизация",
+    term: "параллельно",
+    d: "Связываем CRM, аналитику, воронки. Убираем ручной труд. Маркетинг становится предсказуемым механизмом.",
+  },
+  {
+    t: "Отдел ваш",
+    term: "по желанию",
+    d: "Через год, если захотите, передадим отдел вам. Обученная команда, настроенные процессы, автоматизация – всё остаётся у вас. Не захотите – продолжаем работать на тех же условиях.",
+  },
 ];
 
-const BUYOUT_STEPS = [
-  { t: "Месяцы 1-3", d: "Сборка и запуск системы" },
-  { t: "Месяцы 4-6", d: "Стабилизация и рост показателей" },
-  { t: "Месяцы 7-9", d: "Автоматизация процессов" },
-  { t: "Месяцы 10-12", d: "Передача и выкуп системы" },
+const MODULES: { icon: IconName; t: string; items: string[] }[] = [
+  {
+    icon: "megaphone",
+    t: "Маркетинг и лидогенерация",
+    items: [
+      "Контекстная реклама с ROI, а не с кликами",
+      "SEO по коммерческим запросам",
+      "SMM, который приносит заявки, а не лайки",
+      "Интерактивные воронки: квизы, калькуляторы",
+      "Продающие тексты и смыслы",
+      "Маркетинг на своих данных: CRM, а не сторонние куки",
+    ],
+  },
+  {
+    icon: "code",
+    t: "IT и автоматизация",
+    items: [
+      "Сайты-конвертеры",
+      "Кастомные CRM под процессы клиента",
+      "Умные калькуляторы с интеграцией в CRM",
+      "AI-агенты для закрытия типовых вопросов",
+      "Big Data и единая панель управления",
+    ],
+  },
+  {
+    icon: "chart",
+    t: "Аналитика и управление",
+    items: [
+      "Экспресс-аудит текущей системы",
+      "Омниканальная связка: сайт, соцсети, офлайн в одну базу",
+      "Автоматизация рутины: CRM, склад, финансы",
+    ],
+  },
+  {
+    icon: "pen",
+    t: "Дизайн и контент",
+    items: ["UX/UI-проектирование", "Видеоконтент, который работает на продажи", "Полиграфия, презентации, инфографика"],
+  },
 ];
 
-const HANDOVER: { icon: IconName; t: string }[] = [
-  { icon: "doc", t: "Регламенты работы каждой роли" },
-  { icon: "gear", t: "CRM с настроенными воронками и автоматизацией" },
-  { icon: "shield", t: "База знаний и библиотека маркетинга" },
-  { icon: "users", t: "Обученные специалисты — при желании остаются в вашем штате" },
-  { icon: "chart", t: "Живые дашборды и отчётность" },
-  { icon: "pen", t: "Брендбук, дизайн-макеты и все исходники" },
+const COMPARE_ROWS: [string, string, string, string][] = [
+  ["Ответственность", "Один человек – не тянет всё", "Размыта по подрядчикам", "Один стратег плюс команда"],
+  ["Управление", "Владелец сам менеджит", "Владелец сам ставит ТЗ", "Управляет основатель"],
+  ["Результат", "«Я сделал посты»", "«Мы привели 200 кликов»", "Заявки, продажи, окупаемость"],
+  ["Стоимость", "2-3 тыс. за одного", "Зависит от прайса", "10 тыс. за команду"],
+  ["Уход в отпуск", "Да", "Нет, но сменяются подрядчики", "Нет – команда автономна"],
+];
+
+const TEAM_ROLES = [
+  "маркетолог",
+  "таргетолог",
+  "директолог",
+  "SEO-специалист",
+  "SMM-специалист",
+  "копирайтер",
+  "дизайнер",
+  "UX/UI-проектировщик",
+  "видеограф",
+  "IT-специалист",
+  "фронтенд-разработчик",
+  "CRM-интегратор",
+  "AI-инженер",
+  "BI-разработчик",
+  "аналитик",
+];
+
+const BUYOUT_MONTHS = [
+  { m: "Месяц 1", t: "Диагностика и аудит" },
+  { m: "Месяцы 1-2", t: "Сборка отдела" },
+  { m: "Месяцы 2-11", t: "Работа и оптимизация" },
+  { m: "Месяцы 6-11", t: "Автоматизация" },
+  { m: "Месяц 12", t: "Отдел ваш" },
 ];
 
 const PRINCIPLES = [
-  { n: "01", t: "Ответственность за результат", d: "Отвечаем за план-факт по выручке, а не за «часы работы» и красивые отчёты. Каждый месяц — честный разбор цифр." },
-  { n: "02", t: "Прозрачность", d: "Вы видите все цифры: еженедельные флэш-отчёты, живой дашборд, рекламные бюджеты с отчётом до рубля. Никаких «чёрных ящиков»." },
-  { n: "03", t: "Система вместо героизма", d: "Строим процессы, которые работают без «звёзд» и авралов. Если всё держится на одном человеке — это не система, а риск." },
-  { n: "04", t: "Знания остаются у вас", d: "Регламенты, база знаний, обученные люди и аккаунты — в компании с первого дня. Расстаться с нами легко по дизайну." },
+  "Не продаём услуги по прайсу. Не бывает «закажите у нас только SMM за 2000 BYN».",
+  "Не работаем с микробизнесом и стартапами без бюджета. Если у вас нет денег на системный маркетинг – мы не поможем.",
+  "Не обещаем чудес. Рост продаж на 300% за месяц – это маркетинг-казино, а не работа.",
+  "Не используем нейросетки как замену мышления. AI – инструмент, не стратегия.",
 ];
+
+const MARQUEE_DIRS = [
+  "Контекстная реклама",
+  "SEO",
+  "SMM",
+  "Квизы и калькуляторы",
+  "CRM и интеграции",
+  "AI-агенты",
+  "Big Data",
+  "UX/UI",
+  "Видеоконтент",
+  "Аналитика",
+];
+
+const MARQUEE_STAGES = ["Диагностика и аудит", "Сборка отдела", "Работа и оптимизация", "Автоматизация", "Отдел ваш"];
 
 /* ---------- страница ---------- */
 
 export default function Home() {
   usePageMeta(
     "Аренда готового отдела маркетинга | Gruzer & Ko",
-    "Маркетинговый инжиниринг: аренда готового отдела маркетинга с правом выкупа. Фикс 10 000 BYN/мес, система за 90 дней, выкуп за 12 месяцев."
+    "Gruzer & Ko — аренда готового отдела маркетинга с правом выкупа: фикс 10 000 BYN/мес, команда 5-10 специалистов, выкуп за 100 000 BYN через год. Бесплатная диагностика за 30 минут."
   );
-
-  const [stage, setStage] = useState(0);
-  const [modal, setModal] = useState(false);
-  const [cmpOpen, setCmpOpen] = useState<number | null>(null);
-  const { ref: barsRef, inView: barsIn } = useInView<HTMLDivElement>(0.35);
 
   return (
     <>
-      {/* 1. HERO */}
-      <section className="relative bg-ink noise grid-dark overflow-hidden">
-        <div className="ghost-num ghost-num-dark text-[38vw] md:text-[24rem] -right-8 -bottom-24">G</div>
-        <div className="wrap relative z-10 pt-14 md:pt-24 pb-16 md:pb-24">
-          <div className="grid lg:grid-cols-[1.25fr_0.75fr] gap-12 lg:gap-10 items-center">
-            <div>
-              <p className="eyebrow eyebrow-olive">Маркетинговый инжиниринг · Минск</p>
-              <h1 className="display-1 text-white mt-6">
-                <span className="lm"><span style={{ animationDelay: "60ms" }}>Готовый отдел маркетинга —</span></span>
-                <span className="lm"><span style={{ animationDelay: "180ms" }}>в аренду, <span className="text-olive">с правом выкупа</span></span></span>
-              </h1>
-              <Reveal delay={260}>
-                <p className="lead text-white/70 mt-6 max-w-xl">
-                  Собираем систему маркетинга и продаж под ваш бизнес за 90 дней. Фикс 10&nbsp;000&nbsp;BYN в месяц — а через 12 месяцев
-                  вы забираете систему себе. Или расстаёмся без штрафов.
-                </p>
-              </Reveal>
-              <Reveal delay={340}>
-                <div className="mt-9 flex flex-col sm:flex-row sm:items-center gap-4">
-                  <CtaLink />
-                  <Link to="/audit" className="btn-outline-dark">
-                    Начать с аудита
-                  </Link>
-                </div>
-                <p className="font-mono text-xs md:text-[13px] text-olive tracking-[0.14em] uppercase mt-5">
-                  Диагностика — 30 минут · 0 BYN · 0 обязательств
-                </p>
-              </Reveal>
-            </div>
-            <div className="grid gap-4">
-              <Reveal delay={200}><Stat dark end={15} suffix="+" label="лет в маркетинге и продажах" sub="от полевых продаж до руководителя направления" /></Reveal>
-              <Reveal delay={300}><Stat dark end={5} label="клиентов одновременно" sub="больше не берём — иначе теряется глубина" /></Reveal>
-              <Reveal delay={400}><Stat dark end={1} label="точка ответственности" sub="один подрядчик отвечает за систему целиком" /></Reveal>
-            </div>
-          </div>
-          <Reveal delay={500} className="hidden md:flex items-center gap-3 mt-16 text-white/35 font-mono text-[11px] uppercase tracking-[0.22em]">
-            <span className="scroll-cue inline-flex text-olive"><Icon name="arrow-down" size={18} /></span> листайте — дальше устройство системы
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 2. ФИЛЬТР АУДИТОРИИ */}
-      <section className="relative bg-white grid-light section-pad overflow-hidden">
-        <div className="ghost-num text-[11rem] md:text-[17rem] -left-6 top-6">01</div>
-        <div className="wrap relative z-10">
-          <SectionHead code="01 / Фильтр" title={<>Сначала честно: <span className="text-moss">подходим ли мы друг другу</span></>} sub="Мы берём не больше 5 клиентов одновременно, поэтому фильтр жёсткий — он экономит время и вам, и нам." />
-          <div className="grid md:grid-cols-2 gap-6 mt-12">
-            <Reveal className="card-lift rounded-[6px] border border-olive bg-white p-7 md:p-9">
-              <div className="flex items-center gap-3">
-                <span className="w-10 h-10 rounded-[4px] bg-moss text-white flex items-center justify-center"><Icon name="check" size={20} strokeWidth={2.6} /></span>
-                <h3 className="display-3">Кому подходит</h3>
-              </div>
-              <ul className="mt-6 space-y-4">
-                {FIT.map((f, i) => (
-                  <li key={i} className="flex gap-4">
-                    <span className="font-display font-bold text-olive text-sm mt-0.5 shrink-0 tnum">0{i + 1}</span>
-                    <span className="text-[0.95rem] leading-relaxed text-ink/80">{f}</span>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-            <Reveal delay={120} className="card-lift rounded-[6px] border border-ink/12 bg-white p-7 md:p-9">
-              <div className="flex items-center gap-3">
-                <span className="w-10 h-10 rounded-[4px] bg-ink text-olive flex items-center justify-center"><Icon name="cross" size={20} strokeWidth={2.6} /></span>
-                <h3 className="display-3">Кому НЕ подходит</h3>
-              </div>
-              <ul className="mt-6 space-y-4">
-                {NOFIT.map((f, i) => (
-                  <li key={i} className="flex gap-4">
-                    <span className="text-ink/30 mt-0.5 shrink-0"><Icon name="cross" size={18} /></span>
-                    <span className="text-[0.95rem] leading-relaxed text-ink/60">{f}</span>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. ПРОБЛЕМА */}
-      <section className="bg-white section-pad">
-        <div className="wrap">
-          <SectionHead code="02 / Проблема" title={<>Два привычных пути — и оба <span className="text-moss">не решают задачу</span></>} />
-          <div className="grid md:grid-cols-2 gap-6 mt-12">
-            {[
-              { t: "Свой отдел", d: "Директор по маркетингу, маркетолог, дизайнер, трафик-специалист — это 20 000-30 000 BYN в месяц с налогами. Плюс 4-6 месяцев найма и притирки. Дорого, долго, а все ошибки — на вас." },
-              { t: "Агентство", d: "Делает задачи: кампании, SMM, сайт. Но не отвечает за результат целиком и не строит систему внутри вашей компании. Знания и процессы уходят вместе с подрядчиком." },
-            ].map((c, i) => (
-              <Reveal key={c.t} delay={i * 120} className="card-lift rounded-[6px] border border-ink/12 bg-white p-7 md:p-9">
-                <span className="inline-block font-mono text-[11px] uppercase tracking-[0.18em] bg-olive text-ink px-3 py-1.5 rounded-[3px]">не решает задачу</span>
-                <h3 className="display-3 mt-5">{c.t}</h3>
-                <p className="mt-3 text-[0.95rem] leading-relaxed text-ink/65">{c.d}</p>
-              </Reveal>
-            ))}
-          </div>
-          <Reveal delay={200} className="mt-6 rounded-[6px] bg-moss text-white p-7 md:p-10 relative overflow-hidden">
-            <div className="grid-dark absolute inset-0 opacity-60" />
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center gap-6">
-              <div className="flex-1">
-                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-olive">третий путь</span>
-                <h3 className="display-3 text-white mt-3">Gruzer & Ko — аренда готового отдела</h3>
-                <p className="mt-3 text-white/85 text-[0.98rem] leading-relaxed max-w-2xl">
-                  Стратегия + исполнительная команда + управление за фикс 10 000 BYN в месяц. Через 12 месяцев система выкупается
-                  и остаётся у вас — вместе со всеми знаниями, регламентами и аккаунтами.
-                </p>
-              </div>
-              <CtaLink className="btn-outline-dark shrink-0 !border-olive !text-white hover:!bg-olive hover:!text-ink">Узнать, подходит ли вам</CtaLink>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 4. РЕШЕНИЕ */}
-      <section className="bg-white section-pad border-t border-ink/8">
-        <div className="wrap">
-          <SectionHead code="03 / Решение" title={<>Что вы получаете <span className="text-moss">на самом деле</span></>} sub="Не «услуги по договору», а три слоя одной системы. Убрать любой из них — и система развалится." />
-          <div className="grid md:grid-cols-3 gap-6 mt-12">
-            {[
-              { icon: "compass" as IconName, t: "Стратег", d: "«Голова» системы. Диагностика, стратегия, юнит-экономика, медиаплан и квартальные планы. Уровень директора по маркетингу с 15+ годами практики — без его стоимости в ФОТ." },
-              { icon: "users" as IconName, t: "Исполнительная команда", d: "«Руки» системы. Маркетолог, трафик, контент и SMM, дизайнер, аналитик-интегратор. Наняты, обучены и замотивированы нами — не ваша забота." },
-              { icon: "target" as IconName, t: "Единая точка ответственности", d: "За результат всей системы отвечает один подрядчик. Не «трафик не дожал, а дизайнер уволился», а один честный разговор: план против факта." },
-            ].map((c, i) => (
-              <Reveal key={c.t} delay={i * 120} className="card-lift rounded-[6px] border border-olive bg-white p-7 md:p-8 hover:border-moss">
-                <div className="flex items-center justify-between">
-                  <span className="w-12 h-12 rounded-[4px] border border-moss/40 text-moss flex items-center justify-center"><Icon name={c.icon} size={24} /></span>
-                  <span className="font-display font-bold text-olive/70 text-2xl">0{i + 1}</span>
-                </div>
-                <h3 className="display-3 mt-6">{c.t}</h3>
-                <p className="mt-3 text-[0.95rem] leading-relaxed text-ink/65">{c.d}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. БЕГУЩАЯ СТРОКА: НАПРАВЛЕНИЯ */}
-      <Marquee items={["Стратегия", "Performance-маркетинг", "Контент и SMM", "Аналитика", "Дизайн", "CRM и автоматизация", "Сайт и IT", "Email-маркетинг"]} duration={38} />
-
-      {/* 6. ЭТАПЫ */}
-      <section className="relative bg-white grid-light section-pad overflow-hidden">
-        <div className="ghost-num text-[11rem] md:text-[17rem] -right-6 bottom-0">04</div>
-        <div className="wrap relative z-10">
-          <SectionHead code="04 / Этапы" title={<>Пять этапов — от диагноза <span className="text-moss">до передачи системы</span></>} sub="12 месяцев — полный цикл сборки. Первые результаты появляются уже со второго месяца." />
-          <Reveal className="mt-10">
-            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Этапы работы">
-              {STAGES.map((s, i) => (
-                <button
-                  key={s.n}
-                  role="tab"
-                  aria-selected={stage === i}
-                  onClick={() => setStage(i)}
-                  className={`px-4 md:px-5 py-3 rounded-[4px] font-semibold text-sm transition-all duration-300 cursor-pointer border ${
-                    stage === i ? "bg-moss text-white border-moss scale-[1.03]" : "bg-white text-ink/70 border-ink/15 hover:border-moss hover:text-moss"
-                  }`}
-                >
-                  <span className="font-mono text-[11px] mr-2 opacity-70">{s.n}</span>
-                  {s.t}
-                </button>
-              ))}
-            </div>
-            <div key={stage} className="menu-item-in mt-6 rounded-[6px] border border-ink/12 bg-white p-7 md:p-10 grid lg:grid-cols-[1.1fr_0.9fr] gap-8">
-              <div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="font-display font-bold text-moss text-4xl md:text-5xl tnum">{STAGES[stage].n}</span>
-                  <div>
-                    <h3 className="display-2">{STAGES[stage].t}</h3>
-                    <p className="font-mono text-xs uppercase tracking-[0.18em] text-moss mt-1.5">{STAGES[stage].term}</p>
-                  </div>
-                </div>
-                <p className="mt-5 leading-relaxed text-ink/75 max-w-xl">{STAGES[stage].d}</p>
-              </div>
-              <div className="rounded-[6px] bg-mist border border-olive p-6 md:p-7 self-center">
-                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-moss">Результат этапа</p>
-                <p className="display-3 mt-3">{STAGES[stage].out}</p>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 7. ЦИФРЫ */}
-      <section className="bg-white section-pad">
-        <div className="wrap">
-          <SectionHead code="05 / Цифры" title={<>Сколько это стоит <span className="text-moss">на самом деле</span></>} sub="Сравните фикс Gruzer & Ko со стоимостью аналогичного штатного отдела — с налогами и сроками запуска." />
-          <div className="grid lg:grid-cols-[1fr_1fr_0.9fr] gap-6 mt-12 items-stretch">
-            <Reveal className="card-lift rounded-[6px] border-2 border-moss bg-white p-7 md:p-8">
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-moss">Фикс Gruzer &amp; Ko</p>
-              <p className="font-display font-bold text-4xl md:text-5xl mt-4 tnum">
-                10 000 <span className="text-lg md:text-xl font-semibold text-ink/50">BYN/мес</span>
-              </p>
-              <ul className="mt-6 space-y-2.5 text-sm text-ink/75">
-                {["Стратегия, команда, управление — всё включено", "Без налогов с ФОТ и затрат на найм", "Без увольнений и выходных пособий", "Право выкупа системы через 12 месяцев"].map((x) => (
-                  <li key={x} className="flex gap-2.5"><Icon name="check" size={16} className="text-moss shrink-0 mt-0.5" />{x}</li>
-                ))}
-              </ul>
-            </Reveal>
-            <Reveal delay={120} className="card-lift rounded-[6px] border border-olive bg-mist p-7 md:p-8">
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink/55">Штатный отдел</p>
-              <p className="font-display font-bold text-4xl md:text-5xl mt-4 tnum text-ink/70">
-                20-30 тыс. <span className="text-lg md:text-xl font-semibold text-ink/45">BYN/мес</span>
-              </p>
-              <ul className="mt-6 space-y-2.5 text-sm text-ink/60">
-                {["Директор по маркетингу + 4-5 специалистов", "Налоги с ФОТ ≈ +34% сверху", "4-6 месяцев, пока отдел начнёт давать результат", "Ошибки найма и увольнения — за ваш счёт"].map((x) => (
-                  <li key={x} className="flex gap-2.5"><Icon name="cross" size={16} className="text-ink/35 shrink-0 mt-0.5" />{x}</li>
-                ))}
-              </ul>
-            </Reveal>
-            <Reveal delay={220} className="rounded-[6px] bg-ink p-7 md:p-8 flex flex-col justify-end relative overflow-hidden noise">
-              <div ref={barsRef} className="flex items-end justify-center gap-6 h-40 md:h-44 relative z-10">
-                {[
-                  { h: 34, label: "Gruzer & Ko", val: "10 000", cls: "bg-moss" },
-                  { h: 66, label: "Штат: мин.", val: "20 000", cls: "bg-olive" },
-                  { h: 100, label: "Штат: макс.", val: "30 000", cls: "bg-olive/60" },
-                ].map((b, i) => (
-                  <div key={b.label} className="flex flex-col items-center gap-2 w-16 md:w-20">
-                    <span className="font-mono text-[10px] text-white/70 tnum">{b.val}</span>
-                    <div className={`w-full rounded-t-[3px] ${b.cls} ${barsIn ? "bar-grow" : ""}`} style={{ height: `${b.h}%`, animationDelay: `${i * 150}ms` }} />
-                    <span className="font-mono text-[9px] uppercase tracking-wider text-white/50 text-center leading-tight">{b.label}</span>
-                  </div>
-                ))}
-              </div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-olive/70 mt-4 text-center relative z-10">BYN в месяц, на содержание системы</p>
-            </Reveal>
-          </div>
-          <Reveal delay={150} className="mt-6 rounded-[6px] bg-olive text-ink p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-5">
-            <span className="w-12 h-12 rounded-[4px] bg-ink text-olive flex items-center justify-center shrink-0"><Icon name="search" size={24} /></span>
-            <p className="flex-1 text-[0.98rem] md:text-[1.05rem] font-medium leading-relaxed">
-              Начать можно с <Link to="/audit" className="underline decoration-2 underline-offset-4 hover:text-moss transition-colors duration-300 font-bold">экспресс-аудита за 1 500 BYN</Link> —
-              диагноз воронки и план на 90 дней за неделю. Стоимость полностью зачитывается в первый месяц работы отдела.
-            </p>
-            <Link to="/audit" className="btn-cta shrink-0 !bg-ink hover:!bg-moss !py-3.5">Подробнее об аудите</Link>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 8. ЧТО ВНУТРИ */}
-      <section className="bg-white section-pad border-t border-ink/8">
-        <div className="wrap">
-          <SectionHead code="06 / Состав" title={<>Что внутри системы: <span className="text-moss">4 модуля, 35+ услуг</span></>} sub="Модули не продаются по отдельности — они спроектированы работать вместе. Именно связность даёт результат." />
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
-            {MODULES.map((m, i) => (
-              <Reveal key={m.title} delay={i * 100} className="card-lift rounded-[6px] border border-olive bg-white p-6 md:p-7 hover:border-moss flex flex-col">
-                <div className="flex items-center justify-between">
-                  <span className="w-11 h-11 rounded-[4px] bg-moss/10 text-moss flex items-center justify-center"><Icon name={m.icon} size={24} /></span>
-                  <span className="font-mono text-[11px] text-moss border border-moss/40 rounded-[3px] px-2 py-1 tnum">{m.count} услуг</span>
-                </div>
-                <h3 className="display-3 mt-5">{m.title}</h3>
-                <ul className="mt-4 space-y-2 text-sm text-ink/65 flex-1">
-                  {m.items.map((s) => (
-                    <li key={s} className="flex gap-2"><span className="text-moss mt-[7px]"><Diamond size={5} /></span>{s}</li>
-                  ))}
-                </ul>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 9. СРАВНЕНИЕ */}
-      <section className="relative bg-white grid-light section-pad overflow-hidden">
-        <div className="ghost-num text-[11rem] md:text-[17rem] -left-8 top-10">07</div>
-        <div className="wrap relative z-10">
-          <SectionHead code="07 / Сравнение" title={<>Штат, агентство <span className="text-moss">или Gruzer &amp; Ko</span></>} sub="Пять ключевых критериев — коротко. Полная версия на 10 критериев открывается в сравнительной таблице." />
-          {/* десктоп-таблица */}
-          <Reveal className="mt-12 hidden md:block overflow-hidden rounded-[6px] border border-ink/12">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-ink text-white">
-                  <th className="px-6 py-4 font-mono text-[11px] uppercase tracking-[0.18em] text-olive font-medium">Критерий</th>
-                  <th className="px-6 py-4 font-mono text-[11px] uppercase tracking-[0.18em] font-medium text-white/70">Штатный отдел</th>
-                  <th className="px-6 py-4 font-mono text-[11px] uppercase tracking-[0.18em] font-medium text-white/70">Агентство</th>
-                  <th className="px-6 py-4 font-mono text-[11px] uppercase tracking-[0.18em] font-medium text-moss" style={{ color: "#c6d166" }}>Gruzer &amp; Ko</th>
-                </tr>
-              </thead>
-              <tbody>
-                {CMP_SHORT.map((r, i) => (
-                  <tr key={r.c} className={`${i % 2 ? "bg-mist/60" : "bg-white"} transition-colors duration-300 hover:bg-olive/20`}>
-                    <td className="px-6 py-4 font-semibold text-sm">{r.c}</td>
-                    <td className="px-6 py-4 text-sm text-ink/65">{r.staff}</td>
-                    <td className="px-6 py-4 text-sm text-ink/65">{r.agency}</td>
-                    <td className="px-6 py-4 text-sm font-semibold text-moss bg-moss/[0.07] border-l-2 border-moss">{r.gk}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Reveal>
-          {/* мобильная версия — аккордеон */}
-          <div className="md:hidden mt-10 space-y-3">
-            {CMP_SHORT.map((r, i) => (
-              <AccItem
-                key={r.c}
-                q={r.c}
-                index={i}
-                open={cmpOpen === i}
-                onToggle={() => setCmpOpen(cmpOpen === i ? null : i)}
-                a={
-                  <div className="space-y-3">
-                    {[
-                      ["Штатный отдел", r.staff, false],
-                      ["Агентство", r.agency, false],
-                      ["Gruzer & Ko", r.gk, true],
-                    ].map(([t, v, hi]) => (
-                      <div key={t as string} className={`rounded-[4px] p-3.5 ${hi ? "bg-moss text-white" : "bg-mist text-ink/75"}`}>
-                        <p className={`font-mono text-[10px] uppercase tracking-[0.16em] ${hi ? "text-olive" : "text-ink/45"}`}>{t}</p>
-                        <p className="mt-1 text-sm font-medium">{v}</p>
-                      </div>
-                    ))}
-                  </div>
-                }
-              />
-            ))}
-          </div>
-          <Reveal className="mt-8 flex flex-wrap gap-4">
-            <button onClick={() => setModal(true)} className="btn-outline cursor-pointer">
-              Открыть сравнительную таблицу <Icon name="arrow-right" size={18} />
-            </button>
-            <CtaLink className="btn-cta" />
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 10. БОНУС: ВЫКУП */}
-      <section className="relative bg-ink noise grid-dark section-pad overflow-hidden">
-        <div className="ghost-num ghost-num-dark text-[12rem] md:text-[19rem] -right-8 -top-10">12</div>
-        <div className="wrap relative z-10">
-          <SectionHead dark code="08 / Бонус" title={<>Через 12 месяцев система — <span className="text-olive">ваша</span></>} sub="Выкуп — не «продление подписки», а передача работающей машины маркетинга в вашу собственность." />
-          {/* таймлайн 12 месяцев */}
-          <Reveal className="mt-14">
-            <div className="relative">
-              <div className="hidden md:block absolute left-0 right-0 top-[7px] h-[2px] bg-olive/50" />
-              <div className="grid md:grid-cols-4 gap-8 md:gap-6">
-                {BUYOUT_STEPS.map((s, i) => (
-                  <div key={s.t} className="relative md:pt-8 flex md:block gap-5">
-                    <span className="md:absolute md:top-0 md:left-0 mt-1 w-4 h-4 rounded-full bg-moss border-2 border-ink shrink-0 pulse-dot" style={{ animationDelay: `${i * 300}ms` }} />
-                    <div className="hidden md:block absolute left-0 top-[7px] h-[2px] bg-moss" style={{ width: `${(i + 1) * 25}%` }} />
-                    <div>
-                      <p className="font-mono text-xs uppercase tracking-[0.2em] text-olive">{s.t}</p>
-                      <p className="mt-2 text-white/85 font-medium">{s.d}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Reveal>
-          <div className="grid lg:grid-cols-[1fr_1fr] gap-10 mt-14">
-            <Reveal>
-              <h3 className="display-3 text-white">Что передаётся при выкупе</h3>
-              <ul className="mt-6 grid sm:grid-cols-2 gap-4">
-                {HANDOVER.map((h) => (
-                  <li key={h.t} className="flex gap-3.5 items-start rounded-[4px] border border-white/12 bg-white/[0.04] p-4">
-                    <span className="text-moss shrink-0 mt-0.5"><Icon name={h.icon} size={22} /></span>
-                    <span className="text-sm text-white/80 leading-relaxed">{h.t}</span>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-            <Reveal delay={150} className="rounded-[6px] border border-olive/50 bg-pine p-7 md:p-9">
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-olive">Условия выкупа</p>
-              <ul className="mt-5 space-y-4">
-                {[
-                  ["Стоимость фиксируется в договоре в первый месяц", "и не меняется в процессе — независимо от результатов."],
-                  ["Оплата — разово или тремя траншами", "как удобнее вашему казначейству."],
-                  ["После передачи — 3 месяца поддержки", "вопросы, донастройка, консультации — бесплатно."],
-                  ["Не выкупаете — ничего не теряете", "продолжаете в формате аренды или плавно завершаете: всё созданное остаётся у вас."],
-                ].map(([b, s]) => (
-                  <li key={b} className="flex gap-3">
-                    <Icon name="check" size={18} className="text-moss shrink-0 mt-1" />
-                    <p className="text-sm text-white/80 leading-relaxed"><span className="font-semibold text-white">{b}</span> {s}</p>
-                  </li>
-                ))}
-              </ul>
-              <CtaLink className="btn-outline-dark mt-7" />
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* 11. БЕГУЩАЯ СТРОКА: ЭТАПЫ */}
-      <Marquee items={["Диагностика", "Сборка", "Работа", "Автоматизация", "Передача", "Выкуп системы"]} duration={32} />
-
-      {/* 12. ОСНОВАТЕЛЬ */}
-      <section className="bg-white section-pad">
-        <div className="wrap grid lg:grid-cols-[auto_1fr] gap-10 lg:gap-16 items-start">
-          <Reveal className="flex lg:flex-col items-center gap-6">
-            <FounderPhoto size={260} className="!w-[180px] !h-[180px] md:!w-[260px] md:!h-[260px]" />
-          </Reveal>
-          <div>
-            <SectionHead code="09 / Основатель" title={<>Сергей Грузер: <span className="text-moss">«Я строю системы, а не отчёты»</span></>} />
-            <Reveal delay={120}>
-              <div className="mt-6 space-y-4 text-[0.98rem] leading-relaxed text-ink/75 max-w-2xl">
-                <p>
-                  15+ лет в маркетинге и продажах: от полевых продаж до руководителя направления. Строил отделы, запускал продукты,
-                  работал и в агентской модели — и увидел её главный дефект: агентство отвечает за задачи, а за результат отвечает клиент.
-                </p>
-                <p>
-                  Так появилась модель Gruzer &amp; Ko: <strong className="text-ink">аренда готового отдела маркетинга с правом выкупа</strong>.
-                  Клиент получает систему и ответственность подрядчика — а подрядчик заинтересован в том, чтобы система
-                  заработала без него: на выкупе репутация зарабатывается, а не теряется.
-                </p>
-              </div>
-              <div className="mt-7 rounded-[6px] bg-olive text-ink p-6 md:p-7 max-w-2xl flex gap-4">
-                <span className="font-display font-bold text-3xl md:text-4xl shrink-0 tnum">5</span>
-                <p className="text-[0.95rem] leading-relaxed font-medium">
-                  клиентов одновременно — не больше. Иначе теряется глубина погружения, а без глубины система не собирается.
-                  Это ограничение зафиксировано в модели работы, а не в обещаниях.
-                </p>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* 13. ПРИНЦИПЫ */}
-      <section className="bg-white section-pad border-t border-ink/8">
-        <div className="wrap">
-          <SectionHead code="10 / Принципы" title={<>Четыре правила, которые <span className="text-moss">не обсуждаются</span></>} />
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
-            {PRINCIPLES.map((p, i) => (
-              <Reveal key={p.n} delay={i * 100} className="card-lift rounded-[6px] border border-ink/12 bg-white p-6 md:p-7 hover:border-moss">
-                <span className="font-display font-bold text-moss text-3xl tnum">{p.n}</span>
-                <h3 className="display-3 mt-4">{p.t}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-ink/65">{p.d}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="bg-white section-pad border-t border-ink/8">
-        <div className="wrap grid lg:grid-cols-[0.85fr_1.15fr] gap-10">
-          <div>
-            <SectionHead code="11 / FAQ" title={<>Вопросы, которые задают <span className="text-moss">до подписания</span></>} sub="Коротко — здесь. Полный разбор по пяти темам — на странице FAQ." />
-            <Reveal delay={150}>
-              <Link to="/faq" className="btn-outline mt-8">
-                Все вопросы и ответы <Icon name="arrow-right" size={18} />
-              </Link>
-            </Reveal>
-          </div>
-          <HomeFaq />
-        </div>
-      </section>
-
-      {/* ФИНАЛЬНЫЙ CTA */}
-      <section className="relative bg-ink noise grid-dark section-pad overflow-hidden">
-        <div className="wrap relative z-10">
-          <div className="grid lg:grid-cols-[1fr_1.05fr] gap-10 lg:gap-14 items-start">
-            <div>
-              <SectionHead dark code="12 / Следующий шаг" title={<>Начнём с диагностики — <span className="text-olive">30 минут и без обязательств</span></>} sub="Разберём вашу воронку и цифры, честно скажем, есть ли потенциал для системы — и что делать дальше, с нами или без нас." />
-              <div className="grid sm:grid-cols-3 gap-4 mt-9">
-                <Stat dark end={30} label="минут" sub="длится диагностический разговор" format />
-                <Stat dark end={0} label="BYN" sub="стоит диагностика" />
-                <Stat dark end={0} label="обязательств" sub="решение остаётся за вами" />
-              </div>
-            </div>
-            <Reveal delay={150}>
-              <div id="lead-form" className="scroll-mt-28">
-                <LeadForm />
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* модальное окно сравнения */}
-      <Modal open={modal} onClose={() => setModal(false)} title="Сравнительная таблица: штат / агентство / Gruzer & Ko">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[640px]">
-            <thead>
-              <tr>
-                <th className="px-4 py-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink/50 border-b-2 border-ink">Критерий</th>
-                <th className="px-4 py-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink/50 border-b-2 border-ink">Штатный отдел</th>
-                <th className="px-4 py-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink/50 border-b-2 border-ink">Агентство</th>
-                <th className="px-4 py-3 font-mono text-[11px] uppercase tracking-[0.16em] text-moss border-b-2 border-moss">Gruzer &amp; Ko</th>
-              </tr>
-            </thead>
-            <tbody>
-              {CMP_FULL.map((r) => (
-                <tr key={r[0]} className="align-top hover:bg-mist/70 transition-colors duration-300">
-                  <td className="px-4 py-3.5 text-sm font-semibold border-b border-ink/8">{r[0]}</td>
-                  <td className="px-4 py-3.5 text-sm text-ink/65 border-b border-ink/8">{r[1]}</td>
-                  <td className="px-4 py-3.5 text-sm text-ink/65 border-b border-ink/8">{r[2]}</td>
-                  <td className="px-4 py-3.5 text-sm font-semibold text-moss bg-moss/[0.06] border-b border-ink/8">{r[3]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-5 text-sm text-ink/55">
-          Цифры по штатному отделу — медиана по Минску для команды из 5-6 человек с налогами. Хотите пример под свою компанию —{" "}
-          <button className="text-moss font-semibold underline underline-offset-4 cursor-pointer" onClick={() => { setModal(false); document.getElementById("lead-form")?.scrollIntoView({ behavior: "smooth" }); }}>
-            оставьте заявку
-          </button>.
-        </p>
-      </Modal>
+      {/* 1. Hero */}
+      <Hero />
+      {/* 2. Фильтр аудитории */}
+      <Filter />
+      {/* 3. Проблема */}
+      <Problem />
+      {/* 4. Решение */}
+      <Solution />
+      {/* бегущая строка с направлениями */}
+      <Marquee items={MARQUEE_DIRS} duration={34} />
+      {/* 5. Этапы */}
+      <Stages />
+      {/* 6. Цифры */}
+      <Economy />
+      {/* 7. Что внутри */}
+      <Modules />
+      {/* 8. Сравнение */}
+      <Comparison />
+      {/* бегущая строка с этапами — перед блоком выкупа */}
+      <Marquee items={MARQUEE_STAGES} duration={32} />
+      {/* 9. Бонус: выкуп */}
+      <Buyout />
+      {/* 10. Основатель */}
+      <Founder />
+      {/* 11. Принципы */}
+      <Principles />
+      {/* 12. FAQ */}
+      <Faq />
+      {/* 13. Финальный CTA */}
+      <FinalCta />
     </>
   );
 }
 
-function HomeFaq() {
+/* ---------- 1. Hero ---------- */
+function Hero() {
+  return (
+    <section className="relative bg-ink noise grid-dark overflow-hidden">
+      <div className="ghost-num ghost-num-dark text-[38vw] md:text-[26rem] -right-10 -bottom-28 select-none">GK</div>
+      <div className="absolute inset-y-0 right-0 w-1/3 bg-gradient-to-l from-moss/10 to-transparent pointer-events-none" />
+      <div className="wrap relative z-10 pt-12 md:pt-20 pb-14 md:pb-20">
+        <p className="eyebrow eyebrow-olive">Маркетинговый инжиниринг</p>
+        <h1 className="display-1 text-white mt-6 max-w-4xl">
+          <span className="lm">
+            <span style={{ animationDelay: "60ms" }}>Аренда готового</span>
+          </span>
+          <span className="lm">
+            <span style={{ animationDelay: "180ms" }}>отдела маркетинга</span>
+          </span>
+        </h1>
+        <Reveal delay={260}>
+          <p className="lead text-white/80 mt-6 max-w-2xl">
+            Для компаний со штатом 50-100 человек. Строим систему, управляем ей, вы получаете заявки и продажи. Без найма, без
+            обучения, без управления.
+          </p>
+        </Reveal>
+        <Reveal delay={340}>
+          <div className="mt-9">
+            <CtaLink className="btn-cta !px-8">Записаться на бесплатную диагностику</CtaLink>
+            <p className="mt-4 font-mono text-[11px] md:text-xs uppercase tracking-[0.2em] text-olive">
+              30 минут. Разберём вашу ситуацию и честно скажем, сможем ли помочь.
+            </p>
+          </div>
+        </Reveal>
+        <Reveal delay={420}>
+          <div className="grid sm:grid-cols-3 gap-4 mt-12 max-w-3xl">
+            <Stat dark end={15} suffix="+" label="лет" sub="в маркетинге и продажах" format={false} />
+            <Stat dark end={5} label="клиентов" sub="максимум одновременно" format={false} />
+            <Stat dark end={1} label="точка ответственности" sub="основатель отвечает за результат" format={false} />
+          </div>
+        </Reveal>
+      </div>
+      <div className="wrap relative z-10 pb-6 -mt-4">
+        <span className="scroll-cue inline-flex flex-col items-center gap-2 text-olive/70 font-mono text-[10px] uppercase tracking-[0.28em]">
+          листайте <Icon name="arrow-down" size={16} />
+        </span>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 2. Фильтр ---------- */
+function Filter() {
+  return (
+    <section className="relative bg-white grid-light section-pad overflow-hidden">
+      <div className="ghost-num text-[11rem] md:text-[17rem] -right-6 top-6">01</div>
+      <div className="wrap relative z-10 grid lg:grid-cols-[1.1fr_0.9fr] gap-12">
+        <div>
+          <SectionHead code="01 / Проверьте себя" title={<>Кому это <span className="text-moss">подходит</span></>} />
+          <div className="mt-9 space-y-3">
+            {FITS.map((f, i) => (
+              <Reveal key={f} delay={i * 70} className="flex items-start gap-4 rounded-[6px] border border-ink/10 bg-white p-4 md:p-5 card-lift hover:border-moss">
+                <span className="font-display font-bold text-2xl text-olive shrink-0 tnum w-10">{String(i + 1).padStart(2, "0")}</span>
+                <p className="text-[0.98rem] leading-relaxed text-ink/80 pt-1">{f}</p>
+                <span className="ml-auto text-moss shrink-0 mt-1"><Icon name="check" size={20} strokeWidth={2.4} /></span>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+        <div className="lg:pt-24">
+          <Reveal>
+            <h3 className="display-2 text-ink">Кому это <span className="text-ink/35">НЕ подходит</span></h3>
+          </Reveal>
+          <div className="mt-8 space-y-3">
+            {UNFITS.map((u, i) => (
+              <Reveal key={u} delay={i * 90} className="flex items-start gap-4 rounded-[6px] bg-mist p-4 md:p-5">
+                <span className="w-8 h-8 rounded-[4px] bg-ink/10 text-ink/50 flex items-center justify-center shrink-0">
+                  <Icon name="cross" size={16} strokeWidth={2.6} />
+                </span>
+                <p className="text-[0.95rem] leading-relaxed text-ink/60 pt-1">{u}</p>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal delay={200}>
+            <p className="mt-8 text-sm text-ink/55 leading-relaxed border-l-2 border-olive pl-4">
+              Если вы узнали себя в первом списке — на диагностике за 30 минут разберём вашу ситуацию и честно скажем, сможем ли
+              помочь. Если во втором — сэкономим время друг другу уже на первом созвоне.
+            </p>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 3. Проблема ---------- */
+function Problem() {
+  return (
+    <section className="bg-white section-pad">
+      <div className="wrap">
+        <SectionHead
+          code="02 / Проблема"
+          title={<>Почему стандартные варианты <span className="text-moss">не работают</span></>}
+        />
+        <div className="grid md:grid-cols-2 gap-6 mt-12">
+          <Reveal className="card-lift rounded-[6px] border border-ink/12 bg-white p-7 md:p-9 hover:border-moss">
+            <span className="inline-block font-mono text-[10px] uppercase tracking-[0.18em] bg-olive text-ink rounded-[3px] px-2.5 py-1.5">
+              не решает задачу
+            </span>
+            <h3 className="display-3 mt-5 text-xl">Штатный маркетолог</h3>
+            <p className="mt-3 text-sm leading-relaxed text-ink/65">
+              Один человек за 2-3 тыс. BYN. Не знает всего, не успевает, уходит в отпуск или декрет. Владелец сам становится его
+              менеджером. Увольняется — и всё начинается заново.
+            </p>
+          </Reveal>
+          <Reveal delay={120} className="card-lift rounded-[6px] border border-ink/12 bg-white p-7 md:p-9 hover:border-moss">
+            <span className="inline-block font-mono text-[10px] uppercase tracking-[0.18em] bg-olive text-ink rounded-[3px] px-2.5 py-1.5">
+              не решает задачу
+            </span>
+            <h3 className="display-3 mt-5 text-xl">Агентство</h3>
+            <p className="mt-3 text-sm leading-relaxed text-ink/65">
+              Продают услуги по прайсу. SMM отдельно, контекст отдельно, сайт отдельно. Никто не отвечает за систему целиком.
+              Результат: «мы вам сделали 15 постов».
+            </p>
+          </Reveal>
+        </div>
+        <Reveal delay={160} className="mt-6 rounded-[6px] bg-moss text-white p-7 md:p-10 relative overflow-hidden">
+          <span className="ghost-num ghost-num-dark text-[9rem] -right-2 -bottom-8">3</span>
+          <div className="relative z-10 grid md:grid-cols-[auto_1fr] gap-6 items-start">
+            <span className="w-14 h-14 rounded-[4px] bg-ink text-olive flex items-center justify-center shrink-0">
+              <Icon name="layers" size={28} />
+            </span>
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-olive">Третий путь</p>
+              <p className="display-3 mt-3 leading-relaxed md:text-xl">
+                Gruzer&amp;Ko – внешний департамент маркетинга. Стратег плюс команда по цене одного штатного маркетолога. Вы ставите
+                бизнес-цель и получаете результат. Без погружения в маркетинг.
+              </p>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 4. Решение ---------- */
+function Solution() {
+  return (
+    <section className="relative bg-white grid-light section-pad overflow-hidden">
+      <div className="ghost-num text-[11rem] md:text-[17rem] -left-8 top-8">03</div>
+      <div className="wrap relative z-10">
+        <SectionHead
+          code="03 / Решение"
+          title={<>Что вы <span className="text-moss">получаете</span></>}
+          sub="Не набор услуг, а готовую инфраструктуру лидогенерации и продаж."
+        />
+        <div className="grid lg:grid-cols-3 gap-6 mt-12">
+          <Reveal className="card-lift rounded-[6px] border border-olive bg-white p-7 md:p-8 hover:border-moss flex flex-col">
+            <span className="w-12 h-12 rounded-[4px] bg-moss text-white flex items-center justify-center"><Icon name="compass" size={24} /></span>
+            <h3 className="display-3 mt-6">Стратег</h3>
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-moss mt-1.5">Сергей Грузер</p>
+            <p className="mt-3 text-sm leading-relaxed text-ink/65 flex-1">
+              Определяет цели, выбирает инструменты, управляет командой. Не делегирует ответственность.
+            </p>
+          </Reveal>
+          <Reveal delay={120} className="card-lift rounded-[6px] border border-olive bg-white p-7 md:p-8 hover:border-moss flex flex-col">
+            <span className="w-12 h-12 rounded-[4px] bg-moss text-white flex items-center justify-center"><Icon name="users" size={24} /></span>
+            <h3 className="display-3 mt-6">Исполнительная команда</h3>
+            <p className="mt-3 text-sm leading-relaxed text-ink/65">Состав меняется под задачи конкретного бизнеса:</p>
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {TEAM_ROLES.map((r) => (
+                <span key={r} className="font-mono text-[11px] px-2 py-1 rounded-[3px] bg-olive/40 text-ink/80">{r}</span>
+              ))}
+            </div>
+          </Reveal>
+          <Reveal delay={240} className="card-lift rounded-[6px] border border-olive bg-white p-7 md:p-8 hover:border-moss flex flex-col">
+            <span className="w-12 h-12 rounded-[4px] bg-moss text-white flex items-center justify-center"><Icon name="target" size={24} /></span>
+            <h3 className="display-3 mt-6">Единая точка ответственности</h3>
+            <p className="mt-3 text-sm leading-relaxed text-ink/65 flex-1">
+              Не 5-10 подрядчиков, а одна компания в лице основателя, которая отвечает за результат.
+            </p>
+          </Reveal>
+        </div>
+        <Reveal delay={200}>
+          <p className="mt-10 text-center font-display font-semibold text-lg md:text-2xl max-w-3xl mx-auto leading-snug">
+            Вы ставите бизнес-цель и получаете отчёт. <span className="text-moss">Не нанимаете, не обучаете, не увольняете.</span>
+          </p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 5. Этапы ---------- */
+function Stages() {
+  const [active, setActive] = useState(0);
+  return (
+    <section className="bg-white section-pad border-t border-ink/8">
+      <div className="wrap">
+        <SectionHead code="04 / Этапы" title={<>Как это <span className="text-moss">работает</span></>} />
+        <Reveal className="mt-10">
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Этапы работы">
+            {STAGES.map((s, i) => (
+              <button
+                key={s.t}
+                role="tab"
+                aria-selected={active === i}
+                onClick={() => setActive(i)}
+                className={`px-4 py-3 rounded-[4px] font-semibold text-sm transition-all duration-300 cursor-pointer border ${
+                  active === i
+                    ? "bg-moss text-white border-moss scale-[1.03]"
+                    : "bg-white text-ink/65 border-ink/15 hover:border-moss hover:text-moss"
+                }`}
+              >
+                <span className="font-mono text-[11px] mr-2 opacity-70 tnum">0{i + 1}</span>
+                {s.t}
+              </button>
+            ))}
+          </div>
+          <div key={active} className="menu-item-in mt-6 rounded-[6px] border border-olive bg-mist/60 p-7 md:p-10 grid md:grid-cols-[auto_1fr] gap-7">
+            <span className="font-display font-bold text-6xl md:text-7xl text-moss tnum leading-none">0{active + 1}</span>
+            <div>
+              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <h3 className="display-2">{STAGES[active].t}</h3>
+                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink/50 border border-ink/15 rounded-[3px] px-2.5 py-1">
+                  {STAGES[active].term}
+                </span>
+              </div>
+              <p className="mt-4 text-ink/70 leading-relaxed max-w-2xl text-[0.98rem]">{STAGES[active].d}</p>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 6. Цифры ---------- */
+function Economy() {
+  const { ref, inView } = useInView<HTMLDivElement>(0.3);
+  return (
+    <section className="relative bg-white grid-light section-pad overflow-hidden">
+      <div className="ghost-num text-[11rem] md:text-[17rem] -right-6 top-8">05</div>
+      <div className="wrap relative z-10">
+        <SectionHead code="05 / Цифры" title={<>Прозрачная <span className="text-moss">экономика</span></>} />
+        <div className="grid lg:grid-cols-[1fr_0.75fr] gap-10 mt-12 items-end">
+          <div className="grid md:grid-cols-2 gap-6">
+            <Reveal className="card-lift rounded-[6px] border-2 border-moss bg-white p-7 md:p-8">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-moss">Ежемесячный фикс</p>
+              <p className="font-display font-bold text-4xl md:text-5xl mt-3 tnum">
+                10 000 <span className="text-xl md:text-2xl text-ink/55">BYN/мес</span>
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-ink/65">
+                Команда из 5-10 специалистов. Без доплат за «каждый баннер отдельно».
+              </p>
+            </Reveal>
+            <Reveal delay={120} className="card-lift rounded-[6px] border border-olive bg-white p-7 md:p-8">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink/45">Сравнение со штатом</p>
+              <p className="font-display font-bold text-4xl md:text-5xl mt-3 tnum text-ink/45">
+                20-30 <span className="text-xl md:text-2xl">тыс. BYN</span>
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-ink/60">
+                Минимум — стоимость найма каждого специалиста в штат. Плюс налоги, отпуска, больничные, управление.
+              </p>
+            </Reveal>
+            <Reveal delay={180} className="md:col-span-2 rounded-[6px] bg-olive text-ink p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-5">
+              <span className="w-12 h-12 rounded-[4px] bg-ink text-olive flex items-center justify-center shrink-0"><Icon name="search" size={24} /></span>
+              <p className="text-[0.95rem] leading-relaxed font-medium flex-1">
+                <strong>Экспресс-аудит: 1 000 – 5 000 BYN.</strong> Если начинаем работать, сумма уходит в счёт первого месяца. Вы
+                видите реальные дыры в бюджете и ничем не рискуете.
+              </p>
+              <Link to="/audit" className="btn-outline shrink-0 !py-3 !px-5 !text-sm">Про аудит</Link>
+            </Reveal>
+          </div>
+          {/* визуальное сравнение */}
+          <Reveal delay={150} className="hidden lg:block">
+            <div ref={ref} className="rounded-[6px] border border-ink/12 bg-white p-7">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink/45">Расход на маркетинг, BYN/мес</p>
+              <div className="mt-6 flex items-end gap-8 h-56">
+                <div className="flex-1 flex flex-col items-center gap-3">
+                  <span className="font-display font-bold text-moss tnum">10 000</span>
+                  <div
+                    className={`w-full max-w-[110px] bg-moss rounded-t-[4px] ${inView ? "bar-grow" : ""}`}
+                    style={{ height: inView ? "42%" : "0%", transition: "height 1s cubic-bezier(0.22,0.61,0.2,1) 0.2s" }}
+                  />
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/50 text-center">Gruzer &amp; Ko</span>
+                </div>
+                <div className="flex-1 flex flex-col items-center gap-3">
+                  <span className="font-display font-bold text-ink/40 tnum">20-30 тыс.</span>
+                  <div
+                    className={`w-full max-w-[110px] bg-olive rounded-t-[4px] ${inView ? "bar-grow" : ""}`}
+                    style={{ height: inView ? "100%" : "0%", transition: "height 1s cubic-bezier(0.22,0.61,0.2,1) 0.35s" }}
+                  />
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/50 text-center">Свой штат</span>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 7. Что внутри ---------- */
+function Modules() {
+  return (
+    <section className="bg-white section-pad border-t border-ink/8">
+      <div className="wrap">
+        <SectionHead
+          code="06 / Состав системы"
+          title={<>Четыре модуля <span className="text-moss">одной системы</span></>}
+          sub="Из перечня услуг в реальный продукт входит то, что нужно конкретному клиенту. Не всё сразу."
+        />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+          {MODULES.map((m, i) => (
+            <Reveal key={m.t} delay={i * 100} className="card-lift rounded-[6px] border border-olive bg-white p-6 md:p-7 hover:border-moss flex flex-col">
+              <div className="flex items-center justify-between">
+                <span className="w-11 h-11 rounded-[4px] bg-moss/10 text-moss flex items-center justify-center"><Icon name={m.icon} size={22} /></span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/40 border border-ink/12 rounded-[3px] px-2 py-1 tnum">
+                  {m.items.length} услуг
+                </span>
+              </div>
+              <h3 className="display-3 mt-5 text-[1.02rem]">{m.t}</h3>
+              <ul className="mt-4 space-y-2.5 flex-1">
+                {m.items.map((s) => (
+                  <li key={s} className="flex gap-2.5 text-[13px] leading-relaxed text-ink/65">
+                    <span className="text-moss mt-[7px] shrink-0"><Diamond size={5} /></span>
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 8. Сравнение ---------- */
+function Comparison() {
+  const [modal, setModal] = useState(false);
+  const [openRow, setOpenRow] = useState<number | null>(0);
+  return (
+    <section className="relative bg-white grid-light section-pad overflow-hidden">
+      <div className="ghost-num text-[11rem] md:text-[17rem] -left-8 bottom-0">07</div>
+      <div className="wrap relative z-10">
+        <SectionHead code="07 / Сравнение" title={<>Чем мы <span className="text-moss">отличаемся</span></>} />
+
+        {/* десктопная таблица */}
+        <Reveal className="mt-12 hidden md:block">
+          <table className="w-full border-separate border-spacing-0 text-left">
+            <thead>
+              <tr>
+                <th className="p-4 font-mono text-[11px] uppercase tracking-[0.18em] text-ink/45 font-medium w-[18%]">Критерий</th>
+                <th className="p-4 font-mono text-[11px] uppercase tracking-[0.18em] text-ink/45 font-medium">Штатный маркетолог</th>
+                <th className="p-4 font-mono text-[11px] uppercase tracking-[0.18em] text-ink/45 font-medium">Агентство</th>
+                <th className="p-4 font-display font-bold text-white text-sm md:text-base bg-moss rounded-t-[6px]">Gruzer &amp; Ko</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARE_ROWS.map((r, i) => (
+                <tr key={r[0]} className="group">
+                  <td className="p-4 font-semibold text-sm border-t border-ink/10">{r[0]}</td>
+                  <td className="p-4 text-sm text-ink/55 border-t border-ink/10 group-hover:bg-mist transition-colors duration-300">{r[1]}</td>
+                  <td className="p-4 text-sm text-ink/55 border-t border-ink/10 group-hover:bg-mist transition-colors duration-300">{r[2]}</td>
+                  <td className="p-4 text-sm font-semibold text-white bg-moss border-t border-white/20 group-hover:bg-[#4d6f13] transition-colors duration-300">
+                    {i === COMPARE_ROWS.length - 1 ? <span className="block rounded-b-[6px]">{r[3]}</span> : r[3]}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="mt-6">
+            <button onClick={() => setModal(true)} className="btn-outline cursor-pointer">
+              Открыть сравнительную таблицу <Icon name="arrow-right" size={18} />
+            </button>
+          </div>
+        </Reveal>
+
+        {/* мобильный аккордеон */}
+        <Reveal className="mt-10 md:hidden">
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink/45 mb-3">Таблица сворачивается в аккордеон</p>
+          <div className="space-y-3">
+            {COMPARE_ROWS.map((r, i) => (
+              <div key={r[0]} className={`rounded-[4px] border ${openRow === i ? "border-moss bg-white" : "border-ink/12 bg-white"}`}>
+                <button onClick={() => setOpenRow(openRow === i ? null : i)} className="w-full flex items-center justify-between px-4 py-4 cursor-pointer" aria-expanded={openRow === i}>
+                  <span className="display-3 text-[0.95rem]">{r[0]}</span>
+                  <span className={`text-moss acc-arrow ${openRow === i ? "open" : ""}`}><Icon name="arrow-down" size={18} /></span>
+                </button>
+                <div className={`acc-body ${openRow === i ? "open" : ""}`}>
+                  <div>
+                    <div className="px-4 pb-5 space-y-3 text-sm">
+                      <p className="text-ink/55"><strong className="text-ink/70">Штатный маркетолог:</strong> {r[1]}</p>
+                      <p className="text-ink/55"><strong className="text-ink/70">Агентство:</strong> {r[2]}</p>
+                      <p className="font-semibold text-moss bg-moss/10 rounded-[3px] px-3 py-2">Gruzer &amp; Ko: {r[3]}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <button onClick={() => setModal(true)} className="btn-outline w-full mt-6 cursor-pointer">
+            Открыть сравнительную таблицу <Icon name="arrow-right" size={18} />
+          </button>
+        </Reveal>
+
+        <Modal open={modal} onClose={() => setModal(false)} title="Сравнительная таблица: штат · агентство · Gruzer & Ko">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-left border-separate border-spacing-0">
+              <thead>
+                <tr>
+                  <th className="p-3.5 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/45 font-medium">Критерий</th>
+                  <th className="p-3.5 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/45 font-medium">Штатный маркетолог</th>
+                  <th className="p-3.5 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/45 font-medium">Агентство</th>
+                  <th className="p-3.5 font-display font-bold text-white text-sm bg-moss rounded-t-[4px]">Gruzer &amp; Ko</th>
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARE_ROWS.map((r, i) => (
+                  <tr key={r[0]}>
+                    <td className="p-3.5 font-semibold text-sm border-t border-ink/10">{r[0]}</td>
+                    <td className="p-3.5 text-sm text-ink/55 border-t border-ink/10">{r[1]}</td>
+                    <td className="p-3.5 text-sm text-ink/55 border-t border-ink/10">{r[2]}</td>
+                    <td className={`p-3.5 text-sm font-semibold text-white bg-moss border-t border-white/20 ${i === COMPARE_ROWS.length - 1 ? "rounded-b-[4px]" : ""}`}>{r[3]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-5 text-sm text-ink/55 leading-relaxed">
+            Фикс 10 000 BYN закрывает стратегию, команду и управление. Отдельно оплачиваются рекламный бюджет, сложный продакшн и
+            лицензии — по предварительному согласованию.
+          </p>
+        </Modal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 9. Выкуп ---------- */
+function Buyout() {
+  return (
+    <section className="relative bg-ink noise grid-dark section-pad overflow-hidden">
+      <div className="ghost-num ghost-num-dark text-[11rem] md:text-[17rem] -right-6 top-6">08</div>
+      <div className="wrap relative z-10">
+        <SectionHead
+          dark
+          code="08 / Бонус: выкуп"
+          title={<>А через год отдел может <span className="text-olive">стать вашим</span></>}
+        />
+        <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-12 mt-12">
+          <div>
+            <Reveal className="space-y-4 text-white/75 leading-relaxed text-[0.98rem] max-w-xl">
+              <p>
+                Мы строим отдел не на один месяц. Через год работы система отлажена, команда обучена, процессы задокументированы.
+                Если захотите забрать отдел себе – передадим за разовую сумму <strong className="text-olive">100 000 BYN</strong>.
+                Команда, процессы, автоматизация – всё остаётся у вас.
+              </p>
+              <p>Не захотите – ничего не меняется. Продолжаем работать, вы получаете результат.</p>
+              <p>Это не обязанность. Это опция для тех, кто хочет владеть системой самостоятельно.</p>
+            </Reveal>
+            {/* таймлайн 12 месяцев */}
+            <Reveal delay={150} className="mt-10 relative hidden md:block">
+              <div className="absolute top-[5px] left-0 right-0 h-[2px] bg-olive/50" />
+              <div className="flex justify-between">
+                {BUYOUT_MONTHS.map((b, i) => (
+                  <div key={b.m} className="relative w-[18%]">
+                    <span className="absolute -top-[7px] left-0 w-4 h-4 rounded-full bg-moss border-[3px] border-ink pulse-dot" style={{ animationDelay: `${i * 300}ms` }} />
+                    <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.12em] text-olive">{b.m}</p>
+                    <p className="mt-1 text-xs md:text-[13px] text-white/80 leading-snug">{b.t}</p>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+            <Reveal delay={200} className="mt-8 md:hidden space-y-4">
+              {BUYOUT_MONTHS.map((b) => (
+                <p key={b.m} className="flex gap-4 items-baseline">
+                  <span className="w-3 h-3 rounded-full bg-moss shrink-0 translate-y-[-1px]" />
+                  <span className="text-sm text-white/80"><strong className="text-olive font-mono text-xs uppercase tracking-[0.12em] mr-2">{b.m}</strong>{b.t}</span>
+                </p>
+              ))}
+            </Reveal>
+          </div>
+          <Reveal delay={180}>
+            <div className="rounded-[6px] border border-olive/60 bg-white/[0.04] p-7 md:p-9">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-olive">Что передаётся при выкупе</p>
+              <ul className="mt-6 space-y-4">
+                {["Обученная команда, которая ведёт ваш проект", "Настроенные процессы в виде регламентов", "Автоматизация: CRM, аналитика, воронки", "Месяц сопровождения для плавного перехода"].map((x) => (
+                  <li key={x} className="flex gap-3.5 text-sm leading-relaxed text-white/80">
+                    <span className="text-moss shrink-0 mt-0.5"><Icon name="check" size={18} strokeWidth={2.4} /></span>
+                    {x}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-8 pt-6 border-t border-white/12 flex items-end justify-between gap-4">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">Разовая сумма</p>
+                  <p className="font-display font-bold text-3xl md:text-4xl text-white mt-1 tnum">100 000 BYN</p>
+                </div>
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-olive border border-olive/40 rounded-[3px] px-2.5 py-1.5 mb-1.5">
+                  без скрытых условий
+                </span>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 10. Основатель ---------- */
+function Founder() {
+  return (
+    <section className="bg-white section-pad">
+      <div className="wrap grid lg:grid-cols-[auto_1fr] gap-10 lg:gap-16 items-start">
+        <Reveal className="flex flex-col items-center gap-5">
+          <FounderPhoto size={280} className="!w-[150px] !h-[150px] md:!w-[280px] md:!h-[280px]" />
+          <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink/45">основатель · стратег</span>
+        </Reveal>
+        <div>
+          <SectionHead code="09 / Основатель" title={<>Сергей <span className="text-moss">Грузер</span></>} sub="Основатель Gruzer&Ko. Стаж 15+ лет." />
+          <Reveal delay={120}>
+            <div className="mt-6 space-y-4 text-[0.98rem] leading-relaxed text-ink/75 max-w-2xl">
+              <p>
+                В маркетинге больше 15 лет. За это время рынок изменился до неузнаваемости. Но последнее изменение самое
+                радикальное: нейросетки и хайп вытеснили классический маркетинг.
+              </p>
+              <p>
+                Я приверженец классики: исследования, сегментация, позиционирование, ценообразование.{" "}
+                <strong className="text-ink">Сначала думаем – потом делаем.</strong>
+              </p>
+            </div>
+            <div className="mt-7 rounded-[6px] bg-olive text-ink p-6 md:p-8 max-w-2xl flex gap-5">
+              <span className="font-display font-bold text-4xl shrink-0 tnum">5</span>
+              <div>
+                <p className="font-semibold">Почему не больше 5 клиентов одновременно</p>
+                <p className="mt-2 text-[0.92rem] leading-relaxed">
+                  Качество падает, если распыляться. Я лично веду стратегию и управление для каждого клиента. Поэтому работаю только
+                  с теми, кому реально могу помочь.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 11. Принципы ---------- */
+function Principles() {
+  return (
+    <section className="relative bg-white grid-light section-pad overflow-hidden">
+      <div className="ghost-num text-[11rem] md:text-[17rem] -right-6 top-8">10</div>
+      <div className="wrap relative z-10">
+        <SectionHead code="10 / Принципы" title={<>Что мы <span className="text-moss">НЕ делаем</span></>} />
+        <div className="grid sm:grid-cols-2 gap-6 mt-12 max-w-4xl">
+          {PRINCIPLES.map((p, i) => (
+            <Reveal key={i} delay={i * 90} className="card-lift rounded-[6px] border border-olive bg-white p-6 md:p-7 hover:border-moss">
+              <div className="flex items-center gap-4">
+                <span className="font-display font-bold text-moss text-2xl tnum">0{i + 1}</span>
+                <span className="h-[2px] flex-1 bg-olive/60" />
+                <span className="text-moss"><Icon name="cross" size={18} strokeWidth={2.6} /></span>
+              </div>
+              <p className="mt-4 text-[0.95rem] leading-relaxed text-ink/75">{p}</p>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 12. FAQ ---------- */
+function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <Reveal className="space-y-3">
-      {homeFaq.map((it, i) => (
-        <AccItem key={i} q={it.q} a={it.a} index={i} open={open === i} onToggle={() => setOpen(open === i ? null : i)} />
-      ))}
-    </Reveal>
+    <section className="bg-white section-pad border-t border-ink/8">
+      <div className="wrap grid lg:grid-cols-[0.85fr_1.15fr] gap-10">
+        <div>
+          <SectionHead code="11 / FAQ" title={<>Частые <span className="text-moss">вопросы</span></>} />
+          <Reveal delay={150}>
+            <Link to="/faq" className="btn-outline mt-8">Все 20 вопросов <Icon name="arrow-right" size={18} /></Link>
+          </Reveal>
+        </div>
+        <div className="space-y-3">
+          {homeFaq.map((it, i) => (
+            <Reveal key={i} delay={i * 60}>
+              <AccItem q={it.q} a={it.a} index={i} open={open === i} onToggle={() => setOpen(open === i ? null : i)} />
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 13. Финальный CTA ---------- */
+function FinalCta() {
+  return (
+    <section className="relative bg-ink noise grid-dark section-pad overflow-hidden">
+      <div className="wrap relative z-10 grid lg:grid-cols-[1fr_1.05fr] gap-10 lg:gap-14 items-start">
+        <div>
+          <SectionHead
+            dark
+            code="12 / Финальный шаг"
+            title={<>Готовы <span className="text-olive">обсудить?</span></>}
+            sub="Оставьте заявку на бесплатную диагностику. За 30 минут разберём вашу ситуацию и скажем, сможем ли помочь. А если через год захотите забрать отдел себе – передадим его вам. Но это потом. Сначала – результат."
+          />
+          <div className="grid sm:grid-cols-3 gap-4 mt-9">
+            <Stat dark end={30} label="минут" sub="длится диагностика" format={false} />
+            <Stat dark end={0} suffix=" BYN" label="стоимость" sub="бесплатно и без обязательств" format={false} />
+            <Stat dark end={0} label="обязательств" sub="после созвона" format={false} />
+          </div>
+          <Reveal delay={150}>
+            <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.2em] text-olive">Бесплатно. 30 минут. Без обязательств.</p>
+          </Reveal>
+        </div>
+        <Reveal delay={200}>
+          <div id="lead-form" className="scroll-mt-28">
+            <LeadForm />
+          </div>
+        </Reveal>
+      </div>
+    </section>
   );
 }

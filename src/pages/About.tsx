@@ -5,72 +5,74 @@ import PageHero from "../components/PageHero";
 import { CtaLink, FounderPhoto, Reveal, SectionHead, usePageMeta } from "../components/ui";
 
 const PRINCIPLES = [
-  { n: "01", t: "Одна точка ответственности", d: "За систему отвечает один подрядчик. Не «смежники не успели», а план-факт и один разговор по существу." },
-  { n: "02", t: "Цифры вместо мнений", d: "Любое решение — от медиаплана до замены креатива — начинается с цифр. Ощущения — гипотезы, не аргументы." },
-  { n: "03", t: "Система вместо героизма", d: "Регламенты и автоматизация вместо «подвига к дедлайну». Если процесс держится на одном человеке — это риск, а не актив." },
-  { n: "04", t: "Знания — клиенту", d: "Всё, что создаём, фиксируется в базе знаний и регламентах компании. Уйти от нас легко — по дизайну модели." },
-  { n: "05", t: "Не больше 5 клиентов", d: "Глубина погружения важнее оборота. Потолок в 5 проектов — не маркетинговый ход, а производственное ограничение." },
+  { n: "01", t: "Классика первична", d: "Сначала исследование и стратегия, потом инструменты. Не наоборот." },
+  { n: "02", t: "Никаких недомаркетологов", d: "В команде только те, кто реально умеет. Не «посмотрел вебинар и стал профи»." },
+  { n: "03", t: "Автономность", d: "Клиент не должен тратить время на управление маркетингом. Мы строим систему, которая работает без него." },
+  { n: "04", t: "Прозрачность", d: "Клиент видит цифры, отчёты, воронки. Никаких чёрных ящиков." },
+  { n: "05", t: "Ограниченный набор клиентов", d: "Не более 5 одновременно. Иначе качество падает." },
 ];
 
 const NOT_DO = [
-  { t: "Не продаём «лиды к пятнице»", d: "Без диагноза продукта, маржи и воронки быстрые лиды — это сжигание бюджета с красивой отчётностью." },
-  { t: "Не берём проекты без участия собственника", d: "Система строится на продуктовых и управленческих решениях. Без собственника она превращается в имитацию." },
-  { t: "Не держим аккаунты и данные в заложниках", d: "Кабинеты, сайт и CRM — на вашем юрлице с первого дня. Расставание не должно быть «миграцией»." },
-  { t: "Не обещаем того, что нельзя посчитать", d: "Гарантии «роста ×3» — признак того, что вам продают не систему, а надежду. Мы продаём диагностируемый процесс." },
-];
-
-const MILESTONES = [
-  { y: "2009", t: "Полевые продажи", d: "Первые годы — в продажах «ногами»: от мерчандайзера до руководителя группы. Понимание, что маркетинг без продаж — декорация." },
-  { y: "2013", t: "Агентская модель", d: "Запуск проектов в формате агентства: кампании, сайты, SMM. Рост есть — и растёт раздражение: агентство отвечает за задачи, а за результат — клиент." },
-  { y: "2018", t: "Свои команды", d: "Переход к формату «команда под бизнес»: стратег + исполнители под управлением одного центра. Первые проекты с полным циклом и выкупом наработок." },
-  { y: "2023", t: "Gruzer & Ko", d: "Модель crystallizes в продукт: аренда готового отдела маркетинга с фиксом 10 000 BYN и правом выкупа за 12 месяцев. Потолок — 5 клиентов." },
+  "Не продаём услуги по прайсу. Не бывает «закажите у нас только SMM за 2000 BYN».",
+  "Не работаем с микро-бизнесом и стартапами без бюджета. Если у вас нет денег на системный маркетинг, мы не поможем.",
+  "Не обещаем чудес. Рост продаж на 300% за месяц – это маркетинг-казино, а не работа.",
+  "Не используем нейросетки как замену мышления. AI – инструмент, не стратегия.",
 ];
 
 const TEAM_ROLES = [
-  { icon: "compass" as const, t: "Стратег", d: "стратегия, юнит-экономика, план-факт" },
-  { icon: "megaphone" as const, t: "Маркетолог", d: "каналы, кампании, акции" },
-  { icon: "bolt" as const, t: "Трафик", d: "контекст, таргет, медиабаинг" },
-  { icon: "doc" as const, t: "Контент и SMM", d: "тексты, соцсети, прогрев" },
-  { icon: "pen" as const, t: "Дизайн", d: "бренд, креативы, упаковка" },
-  { icon: "chart" as const, t: "Аналитика и CRM", d: "сквозная аналитика, интеграции" },
+  { icon: "compass" as const, t: "Стратег", d: "Сергей Грузер" },
+  { icon: "megaphone" as const, t: "Маркетолог-проектировщик", d: "воронки, гипотезы, позиционирование" },
+  { icon: "bolt" as const, t: "Трафик-специалист", d: "контекст, таргет, SEO" },
+  { icon: "note" as const, t: "Контент-блок", d: "копирайтер, дизайнер, видеограф" },
+  { icon: "code" as const, t: "IT-инженер", d: "сайт, CRM, интеграции" },
+  { icon: "chart" as const, t: "Аналитик", d: "отчёты, дашборды, утечки" },
 ];
 
 export default function About() {
   usePageMeta(
     "О компании Gruzer & Ko: маркетинговый инжиниринг",
-    "Gruzer & Ko — маркетинговый инжиниринг из Минска: почему мы не агентство, как пришли к модели аренды отдела маркетинга с правом выкупа, принципы и команда."
+    "Gruzer & Ko — не агентство: модель Build-Operate-Transfer. Строим отделы маркетинга, управляем ими и передаём в собственность. Основатель — Сергей Грузер, 15+ лет в маркетинге."
   );
 
   return (
     <>
       <PageHero
         crumbs={[{ label: "О компании" }]}
-        eyebrow="О компании · манифест"
+        eyebrow="Gruzer&Ko"
         title={["Мы не агентство.", "И это принципиально."]}
-        sub="Gruzer & Ko — маркетинговый инжиниринг: мы собираем отделы маркетинга как системы, отдаём их в аренду и передаём клиентам в собственность. Ниже — почему модель устроена именно так."
+        sub="Мы строим отделы маркетинга, управляем ими и передаём в собственность. Без кликов ради кликов, без отчётов на 50 страниц, без «трендового дизайна 2026»."
       >
-        <CtaLink>Познакомиться лично</CtaLink>
+        <a
+          href="#founder"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById("founder")?.scrollIntoView({ behavior: "smooth" });
+          }}
+          className="btn-cta"
+        >
+          Познакомиться с основателем <Icon name="arrow-right" size={20} />
+        </a>
       </PageHero>
 
       {/* манифест */}
       <section className="relative bg-white grid-light section-pad overflow-hidden">
         <div className="ghost-num text-[11rem] md:text-[17rem] -right-6 top-8">01</div>
         <div className="wrap relative z-10 max-w-4xl">
-          <SectionHead code="01 / Манифест" title={<>Почему <span className="text-moss">не агентство</span></>} />
+          <SectionHead code="01 / Манифест" title={<>Почему мы <span className="text-moss">не агентство</span></>} />
           <Reveal delay={120}>
             <div className="mt-7 space-y-5 text-[1.02rem] leading-relaxed text-ink/75">
               <p>
-                Агентство продаёт часы и услуги: кампании, посты, макеты. Оно старается — но отвечает за свои задачи, а за результат
-                отвечает клиент. Когда что-то не складывается, начинается поиск виноватых между подрядчиками: трафик, SMM, сайт, продажи…
+                Агентство продаёт услуги по прайсу. SMM отдельно, контекст отдельно, сайт отдельно. Никто не отвечает за систему
+                целиком. Результат: «мы вам сделали 15 постов».
               </p>
               <p>
-                Мы отвечаем за результат целиком. Поэтому у модели три следствия: <strong className="text-ink">одна точка ответственности</strong> —
-                план-факт по системе, а не по задачам; <strong className="text-ink">знания остаются в компании клиента</strong> — регламенты и база знаний
-                с первого дня; и <strong className="text-ink">право выкупа</strong> — через 12 месяцев система становится вашей собственностью.
+                Мы продаём не услуги. Мы продаём результат в виде работающего механизма. Стратег, команда, процессы, автоматизация –
+                всё связано в одну систему. Владелец ставит бизнес-цель и получает отчёт. Не лезет в операционку, не управляет
+                подрядчиками, не тратит время на маркетинг.
               </p>
-              <p>
-                Выкуп — главный тест честности модели. Агентство заинтересовано удерживать клиента годами. Мы заинтересованы собрать систему,
-                которая работает без нас, — потому что именно за это нас будут рекомендовать.
+              <p className="font-display font-semibold text-lg md:text-2xl text-ink leading-snug pt-2">
+                Это модель <span className="text-moss">Build-Operate-Transfer</span>. Создаём систему, управляем ей, передаём в
+                собственность.
               </p>
             </div>
           </Reveal>
@@ -78,25 +80,34 @@ export default function About() {
       </section>
 
       {/* основатель */}
-      <section className="bg-white section-pad">
+      <section id="founder" className="bg-white section-pad scroll-mt-24">
         <div className="wrap grid lg:grid-cols-[auto_1fr] gap-10 lg:gap-16 items-start">
-          <Reveal>
-            <FounderPhoto size={280} className="!w-[170px] !h-[170px] md:!w-[280px] md:!h-[280px]" />
+          <Reveal className="flex flex-col items-center gap-5">
+            <FounderPhoto size={280} className="!w-[150px] !h-[150px] md:!w-[280px] md:!h-[280px]" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink/45">основатель · стратег</span>
           </Reveal>
           <div>
-            <SectionHead code="02 / Основатель" title={<>Сергей Грузер</>} sub="15+ лет в маркетинге и продажах: от полевых продаж до руководителя направления, от агентских проектов — к собственной модели." />
+            <SectionHead code="02 / Основатель" title={<>Сергей <span className="text-moss">Грузер</span></>} sub="Основатель Gruzer&Ko. В маркетинге больше 15 лет." />
             <Reveal delay={120}>
               <div className="mt-6 space-y-4 text-[0.98rem] leading-relaxed text-ink/75 max-w-2xl">
                 <p>
-                  «Я начинал в продажах и много лет строил маркетинг для других — в агентствах и инхаус-командах. В какой-то момент стало
-                  очевидно: клиенту нужны не услуги, а работающая система и кто-то, кто за неё ответит. Так из проектной работы вырос Gruzer &amp; Ko».
+                  За это время рынок изменился до неузнаваемости. Но последнее изменение самое радикальное: нейросетки и хайп
+                  вытеснили классический маркетинг. Все побежали за трендами, забыв про исследования, сегментацию,
+                  позиционирование и ценообразование.
+                </p>
+                <p>
+                  Я приверженец классики. <strong className="text-ink">Сначала думаем, потом делаем.</strong> Не наоборот.
                 </p>
               </div>
-              <div className="mt-7 rounded-[6px] bg-olive text-ink p-6 md:p-7 max-w-2xl flex gap-4">
-                <span className="font-display font-bold text-3xl md:text-4xl shrink-0 tnum">5</span>
-                <p className="text-[0.95rem] leading-relaxed font-medium">
-                  клиентов одновременно — максимум, который мы себе разрешаем. Глубина погружения — производственный ресурс, и он не бесконечен.
-                </p>
+              <div className="mt-7 rounded-[6px] bg-olive text-ink p-6 md:p-8 max-w-2xl flex gap-5">
+                <span className="font-display font-bold text-4xl shrink-0 tnum">5</span>
+                <div>
+                  <p className="font-semibold">Почему не больше 5 клиентов одновременно</p>
+                  <p className="mt-2 text-[0.92rem] leading-relaxed">
+                    Качество падает, если распыляться. Я лично веду стратегию и управление для каждого клиента. Поэтому работаю
+                    только с теми, кому реально могу помочь.
+                  </p>
+                </div>
               </div>
             </Reveal>
           </div>
@@ -106,33 +117,34 @@ export default function About() {
       {/* как пришли к модели */}
       <section className="relative bg-ink noise grid-dark section-pad overflow-hidden">
         <div className="ghost-num ghost-num-dark text-[11rem] md:text-[17rem] -left-6 top-8">03</div>
-        <div className="wrap relative z-10">
-          <SectionHead dark code="03 / Путь" title={<>Как мы пришли <span className="text-olive">к этой модели</span></>} sub="Четыре поворота за пятнадцать лет — от «продавать больше» до «собирать системы и передавать их клиентам»." />
-          <div className="relative mt-12 max-w-3xl">
-            <div className="absolute left-[7px] top-2 bottom-2 w-[2px] bg-olive/60" />
-            <div className="space-y-8">
-              {MILESTONES.map((m, i) => (
-                <Reveal key={m.y} delay={i * 90} className="relative pl-10">
-                  <span className="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-moss border-[3px] border-ink pulse-dot" style={{ animationDelay: `${i * 350}ms` }} />
-                  <div className="rounded-[6px] border border-white/12 bg-white/[0.04] p-6 md:p-7">
-                    <p className="font-display font-bold text-olive text-2xl tnum">{m.y}</p>
-                    <h3 className="display-3 text-white mt-2">{m.t}</h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-white/70">{m.d}</p>
-                  </div>
-                </Reveal>
-              ))}
+        <div className="wrap relative z-10 max-w-4xl">
+          <SectionHead dark code="03 / Путь" title={<>От услуг <span className="text-olive">к системам</span></>} />
+          <Reveal delay={120}>
+            <div className="mt-7 space-y-5 text-[1.02rem] leading-relaxed text-white/75">
+              <p>
+                За 15 лет в маркетинге мы видели одну и ту же картину. Собственник нанимает маркетолога, тот не тянет. Нанимает
+                агентство, получает отчёты по кликам. Пробует «гуру» после вебинаров, сливает бюджет.
+              </p>
+              <p>
+                Проблема не в людях и не в агентствах. Проблема в том, что никто не отвечает за систему целиком. Каждый делает свой
+                кусок, но никто не связывает это в работающий механизм.
+              </p>
+              <p className="text-white">
+                Так появилась модель Gruzer&amp;Ko. Не набор услуг, а готовый отдел с управленцем. Не подрядчик, а внешний
+                департамент. Не отчёт на бумаге, а <strong className="text-olive">работающая система</strong>.
+              </p>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* принципы */}
       <section className="bg-white section-pad">
         <div className="wrap">
-          <SectionHead code="04 / Принципы" title={<>Пять правил <span className="text-moss">работы</span></>} />
+          <SectionHead code="04 / Принципы" title={<>Пять правил, которые мы <span className="text-moss">не нарушаем</span></>} />
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
             {PRINCIPLES.map((p, i) => (
-              <Reveal key={p.n} delay={i * 90} className={`card-lift rounded-[6px] border border-olive bg-white p-6 md:p-7 hover:border-moss ${i >= 3 ? "lg:col-span-1 sm:last:col-span-2 lg:last:col-span-1" : ""}`}>
+              <Reveal key={p.n} delay={i * 90} className={`card-lift rounded-[6px] border border-olive bg-white p-6 md:p-7 hover:border-moss ${i === 3 ? "lg:col-span-1" : ""} ${i === 4 ? "lg:col-span-2" : ""}`}>
                 <div className="flex items-center gap-4">
                   <span className="font-display font-bold text-moss text-2xl tnum">{p.n}</span>
                   <span className="h-[2px] flex-1 bg-olive/60" />
@@ -148,15 +160,17 @@ export default function About() {
       {/* что НЕ делаем */}
       <section className="bg-white section-pad border-t border-ink/8">
         <div className="wrap">
-          <SectionHead code="05 / Границы" title={<>Что мы <span className="text-moss">НЕ делаем</span></>} sub="Границы — часть продукта. Четыре «нет», которые экономят время обеим сторонам." />
+          <SectionHead code="05 / Границы" title={<>Четыре жёстких <span className="text-moss">«нет»</span></>} sub="Границы – часть продукта. Они экономят время обеим сторонам." />
           <div className="grid sm:grid-cols-2 gap-6 mt-12 max-w-4xl">
             {NOT_DO.map((x, i) => (
-              <Reveal key={x.t} delay={i * 90} className="card-lift rounded-[6px] border border-ink/12 bg-mist/60 p-6 md:p-7 hover:border-moss">
+              <Reveal key={i} delay={i * 90} className="card-lift rounded-[6px] border border-ink/12 bg-mist/60 p-6 md:p-7 hover:border-moss">
                 <div className="flex items-center gap-3">
-                  <span className="w-9 h-9 rounded-[4px] bg-moss/10 text-moss flex items-center justify-center shrink-0"><Icon name="cross" size={18} strokeWidth={2.6} /></span>
-                  <h3 className="font-semibold leading-snug">{x.t}</h3>
+                  <span className="w-9 h-9 rounded-[4px] bg-moss/10 text-moss flex items-center justify-center shrink-0">
+                    <Icon name="cross" size={18} strokeWidth={2.6} />
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink/40">Нет {i + 1}</span>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-ink/60">{x.d}</p>
+                <p className="mt-3.5 text-[0.95rem] leading-relaxed text-ink/70">{x}</p>
               </Reveal>
             ))}
           </div>
@@ -167,7 +181,11 @@ export default function About() {
       <section className="relative bg-white grid-light section-pad overflow-hidden">
         <div className="ghost-num text-[11rem] md:text-[17rem] -right-8 bottom-4">06</div>
         <div className="wrap relative z-10">
-          <SectionHead code="06 / Команда" title={<>Роли, а не <span className="text-moss">«ресурсы»</span></>} sub="Команда собирается под задачу клиента — без раздутых штатов и «менеджеров ради менеджеров»." />
+          <SectionHead
+            code="06 / Команда"
+            title={<>Кто работает <span className="text-moss">над проектами</span></>}
+            sub="В ядро обычно входят 5-8 человек. Состав меняется под задачи конкретного бизнеса. Все специалисты из пула Gruzer&Ko – проверенные люди, которые уже работали в других проектах."
+          />
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-12">
             {TEAM_ROLES.map((r, i) => (
               <Reveal key={r.t} delay={i * 70} className="card-lift rounded-[6px] border border-olive bg-white p-5 md:p-6 hover:border-moss flex items-center gap-4">
@@ -182,8 +200,8 @@ export default function About() {
           <Reveal delay={150} className="mt-8 rounded-[6px] bg-olive text-ink p-6 md:p-8 flex gap-4 max-w-4xl">
             <span className="w-12 h-12 rounded-[4px] bg-ink text-olive flex items-center justify-center shrink-0"><Icon name="users" size={24} /></span>
             <p className="text-[0.95rem] leading-relaxed font-medium">
-              Загрузка ролей меняется по этапам: на сборке больше трафика и интеграций, на автоматизации — аналитики.
-              Для клиента это происходит внутри фикса — без пересмотра договора и «докупки часов».
+              Мы не нанимаем людей под вас с улицы. Мы выделяем проверенных специалистов из своего пула. Это быстрее, надёжнее и
+              дешевле, чем строить штат с нуля.
             </p>
           </Reveal>
         </div>
@@ -193,10 +211,15 @@ export default function About() {
       <section className="relative bg-ink noise grid-dark section-pad overflow-hidden">
         <div className="wrap relative z-10 grid lg:grid-cols-[1fr_1.05fr] gap-10 lg:gap-14 items-start">
           <div>
-            <SectionHead dark code="07 / Знакомство" title={<>Лучший способ проверить — <span className="text-olive">поговорить</span></>} sub="Диагностика — это и есть знакомство: 30 минут про ваш бизнес, наши вопросы и честные ответы с обеих сторон." />
+            <SectionHead
+              dark
+              code="07 / Знакомство"
+              title={<>Хотите увидеть, как это работает <span className="text-olive">на практике?</span></>}
+              sub="Запишитесь на диагностику. 30 минут, бесплатно, без обязательств. Разберём вашу ситуацию и скажем, сможем ли помочь."
+            />
             <Reveal delay={150}>
               <div className="mt-8 space-y-3">
-                {["Разбор вашей воронки и цифр", "Честный ответ: есть ли потенциал", "Понимание, подходим ли мы друг другу"].map((x) => (
+                {["Бесплатно. 30 минут. Без обязательств.", "Разбор вашей воронки и цифр", "Честный ответ: есть ли потенциал"].map((x) => (
                   <p key={x} className="flex gap-3 text-sm text-white/75"><Icon name="check" size={18} className="text-moss shrink-0 mt-0.5" />{x}</p>
                 ))}
               </div>

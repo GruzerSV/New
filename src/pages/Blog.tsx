@@ -4,51 +4,54 @@ import { Reveal, usePageMeta } from "../components/ui";
 
 const POSTS = [
   {
-    cat: "Модели работы",
+    cat: "Системный маркетинг",
     date: "12.01.2026",
     read: "8 мин",
     t: "Фикс, процент или часы: как платить отделу маркетинга и не проиграть",
     d: "Разбираем три модели оплаты маркетинга: где компания теряет деньги на мотивации и почему фикс за систему оказывается дешевле «бесплатных» процентов.",
   },
   {
-    cat: "B2B-маркетинг",
+    cat: "Управление отделом",
     date: "25.11.2025",
     read: "11 мин",
     t: "Почему «лиды по 5 рублей» убивают B2B-продажи",
-    d: "Дешёвый лид — дорогая сделка. Как скоринг и нуртуринг меняют экономику воронки, и какие метрики показывать отделу продаж вместо CPL.",
+    d: "Дешёвый лид — дорогая сделка. Какие метрики показывать отделу продаж вместо CPL и как скоринг заявок меняет экономику воронки.",
   },
   {
-    cat: "Аналитика",
+    cat: "Разбор ошибок",
     date: "03.10.2025",
     read: "9 мин",
     t: "CRM внедрена, а заявки всё равно теряются: чек-лист из 12 проверок",
     d: "Внедрение CRM — не проект, а процесс. Двенадцать точек, в которых лиды «испаряются» между сайтом, коллтрекингом и менеджером.",
   },
   {
-    cat: "Планирование",
+    cat: "Классика маркетинга",
     date: "18.08.2025",
     read: "7 мин",
-    t: "Медиаплан на квартал за один час: рабочая механика",
-    d: "Как собрать медиаплан от целей по выручке, а не от «бюджета, который не жалко». Шаблон декомпозиции и типовые ошибки планирования.",
+    t: "Сегментация до инструментов: почему большинство рекламных бюджетов сгорает зря",
+    d: "Исследование, сегментация, позиционирование, ценообразование — и только потом каналы. Классическая последовательность, которую все пропускают.",
   },
   {
-    cat: "Модели работы",
+    cat: "Системный маркетинг",
     date: "30.06.2025",
     read: "12 мин",
     t: "Аутсорс против штата: математика, о которой молчат обе стороны",
-    d: "Считаем полную стоимость штатного отдела с налогами и сроками найма — и сравниваем с аутсорсом. Спойлер: дело не только в деньгах.",
+    d: "Считаем полную стоимость штатного отдела с налогами и сроками найма — и сравниваем с моделью внешнего департамента. Спойлер: дело не только в деньгах.",
   },
   {
-    cat: "Управление",
+    cat: "Управление отделом",
     date: "14.05.2025",
     read: "6 мин",
     t: "Как читать отчёт маркетинга и не сойти с ума",
-    d: "Какие 7 цифр должны быть в ежемесячном отчёте, что означает «у нас вырос охват» на языке денег и когда отчёт пора переделывать.",
+    d: "Какие цифры должны быть в ежемесячном отчёте, что означает «у нас вырос охват» на языке денег и когда отчёт пора переделывать.",
   },
 ];
 
 export default function Blog() {
-  usePageMeta("Блог Gruzer & Ko: статьи о маркетинговом инжиниринге", "Блог Gruzer & Ko работает в прежнем режиме: статьи о моделях работы маркетинга, аналитике, планировании и управлении.");
+  usePageMeta(
+    "Блог Gruzer & Ko: системный маркетинг для собственников",
+    "Блог Gruzer & Ko работает в прежнем режиме: длинные экспертные статьи о системном маркетинге, управлении отделом, классических принципах и разборах ошибок."
+  );
 
   return (
     <>
@@ -64,7 +67,8 @@ export default function Blog() {
           </h1>
           <Reveal delay={240}>
             <p className="lead text-white/70 mt-6 max-w-2xl">
-              Раздел работает в прежнем режиме — структура и архив сохранены. Ниже — свежие материалы о системах, цифрах и моделях работы маркетинга.
+              Раздел работает в прежнем режиме — структура и архив сохранены. Ниже — свежие материалы о системах, цифрах и
+              классических принципах маркетинга.
             </p>
           </Reveal>
         </div>
@@ -85,12 +89,7 @@ export default function Blog() {
                   <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink/45 flex items-center gap-2">
                     <Icon name="clock" size={14} className="text-moss" /> {p.read}
                   </span>
-                  <a
-                    href="https://gruzer.by/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-moss"
-                  >
+                  <a href="https://gruzer.by/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-moss">
                     Читать <Icon name="arrow-right" size={16} className="group-hover:translate-x-1 transition-transform duration-300" />
                   </a>
                 </div>
@@ -98,13 +97,25 @@ export default function Blog() {
             ))}
           </div>
 
-          <Reveal className="mt-10 rounded-[6px] bg-mist border border-olive p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-5">
-            <span className="w-12 h-12 rounded-[4px] bg-moss text-white flex items-center justify-center shrink-0"><Icon name="doc" size={24} /></span>
-            <p className="text-[0.95rem] leading-relaxed text-ink/70 flex-1">
-              Полный архив блога, подписка и RSS доступны на основном сайте{" "}
-              <a href="https://gruzer.by/" target="_blank" rel="noopener noreferrer" className="text-moss font-bold hover:underline">gruzer.by</a>.
-              Структура и контент раздела не менялись — как и было договорено.
-            </p>
+          <Reveal className="mt-10 rounded-[6px] bg-mist border border-olive p-6 md:p-8">
+            <div className="flex flex-col md:flex-row md:items-start gap-5">
+              <span className="w-12 h-12 rounded-[4px] bg-moss text-white flex items-center justify-center shrink-0"><Icon name="doc" size={24} /></span>
+              <div className="flex-1">
+                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-moss">Редакционная политика</p>
+                <p className="mt-2 text-[0.95rem] leading-relaxed text-ink/70">
+                  Пишем для собственников среднего бизнеса, а не для маркетологов. Темы: системный маркетинг, управление отделом,
+                  классические принципы, разбор ошибок. Формат — длинные экспертные статьи и разборы кейсов. 1-2 статьи в месяц:
+                  качество важнее количества.
+                </p>
+                <p className="mt-3 text-sm text-ink/55">
+                  Полный архив блога, подписка и RSS — на основном сайте{" "}
+                  <a href="https://gruzer.by/" target="_blank" rel="noopener noreferrer" className="text-moss font-bold hover:underline">
+                    gruzer.by
+                  </a>
+                  .
+                </p>
+              </div>
+            </div>
           </Reveal>
         </div>
       </section>

@@ -67,7 +67,7 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-3 text-white/75">
                 <Icon name="pin" size={18} className="text-moss shrink-0 mt-0.5" />
-                г. Минск, ул. Октябрьская, 16, оф. 42
+                г. Минск, пр-т Дзержинского, 11-8
               </li>
             </ul>
           </div>

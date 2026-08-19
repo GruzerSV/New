@@ -4,43 +4,44 @@ import LeadForm from "../components/LeadForm";
 import PageHero from "../components/PageHero";
 import { Reveal, SectionHead, usePageMeta } from "../components/ui";
 
-const CARDS: { icon: IconName; t: string; lines: { v: string; href?: string }[]; note: string }[] = [
+const CARDS: { icon: IconName; t: string; v: string; href?: string; note: string }[] = [
   {
     icon: "phone",
-    t: "Телефон",
-    lines: [{ v: "+375 (44) 515-69-22", href: "tel:+375445156922" }],
-    note: "Звонки и мессенджеры: Telegram, Viber, WhatsApp — по этому же номеру.",
+    t: "Телефон и мессенджеры",
+    v: "+375 (44) 515-69-22",
+    href: "tel:+375445156922",
+    note: "Telegram, WhatsApp, Viber. Звонить можно в рабочее время. Пишите в мессенджеры – отвечаю быстрее.",
   },
   {
     icon: "mail",
     t: "Email",
-    lines: [{ v: "contact@gruzer.by", href: "mailto:contact@gruzer.by" }],
-    note: "Ответ — в течение рабочего дня. Сюда же дублируются все заявки с сайта.",
+    v: "contact@gruzer.by",
+    href: "mailto:contact@gruzer.by",
+    note: "Для документов, брифов и длинных писем. Отвечаю в течение рабочего дня.",
   },
   {
     icon: "pin",
     t: "Офис",
-    lines: [{ v: "г. Минск, ул. Октябрьская, 16, оф. 42" }],
-    note: "Встречи — по предварительной договорённости. Диагностика возможна онлайн.",
+    v: "Минск, пр-т Дзержинского 11-8",
+    note: "Встречи по предварительной записи. Без приглашения не приходите – скорее всего, меня не будет на месте.",
   },
 ];
 
 const SCHEDULE = [
-  ["Понедельник — Четверг", "9:00 — 18:00"],
-  ["Пятница", "9:00 — 17:00"],
-  ["Суббота", "по договорённости"],
-  ["Воскресенье", "выходной"],
+  ["Воскресенье — Четверг", "9:00 — 21:00"],
+  ["Пятница", "9:00 — 14:00"],
+  ["Суббота", "выходной"],
 ];
 
-const SOCIALS: { icon: IconName; t: string; d: string; href: string }[] = [
-  { icon: "facebook", t: "Facebook", d: "Анонсы материалов и короткие заметки о рынке", href: "https://www.facebook.com/gruzerko" },
-  { icon: "linkedin", t: "LinkedIn", d: "Профиль компании: кейсы, модель работы, нетворкинг", href: "https://www.linkedin.com/company/gruzer-ko" },
+const SOCIALS: { icon: IconName; t: string; handle: string; href: string }[] = [
+  { icon: "facebook", t: "Facebook", handle: "sergey.gruzer", href: "https://www.facebook.com/sergey.gruzer" },
+  { icon: "linkedin", t: "LinkedIn", handle: "sergey-gruzer", href: "https://www.linkedin.com/in/sergey-gruzer" },
 ];
 
 export default function Contacts() {
   usePageMeta(
     "Контакты Gruzer & Ko: связаться с нами",
-    "Контакты Gruzer & Ko: телефон +375 (44) 515-69-22, email contact@gruzer.by, офис в Минске. Запишитесь на бесплатную диагностику отдела маркетинга."
+    "Контакты Gruzer & Ko: телефон +375 (44) 515-69-22 (Telegram, WhatsApp, Viber), email contact@gruzer.by, офис: Минск, пр-т Дзержинского 11-8. Запишитесь на бесплатную диагностику."
   );
 
   return (
@@ -48,8 +49,8 @@ export default function Contacts() {
       <PageHero
         crumbs={[{ label: "Контакты" }]}
         eyebrow="Контакты"
-        title={["Свяжитесь с нами —", "или сразу на диагностику"]}
-        sub="Три способа связи и форма заявки. Отвечаем в течение рабочего дня; если вопрос срочный — звоните, мессенджеры по тому же номеру."
+        title={["Связаться с Gruzer&Ko"]}
+        sub="Три способа. Выбирайте удобный."
       />
 
       {/* контактные карточки */}
@@ -58,32 +59,34 @@ export default function Contacts() {
         <div className="wrap relative z-10">
           <div className="grid md:grid-cols-3 gap-6">
             {CARDS.map((c, i) => (
-              <Reveal key={c.t} delay={i * 100} className="card-lift rounded-[6px] border border-olive bg-white p-7 md:p-8 hover:border-moss">
+              <Reveal key={c.t} delay={i * 100} className="card-lift rounded-[6px] border border-olive bg-white p-7 md:p-8 hover:border-moss flex flex-col">
                 <span className="w-12 h-12 rounded-[4px] bg-moss text-white flex items-center justify-center"><Icon name={c.icon} size={24} /></span>
                 <h2 className="display-3 mt-5">{c.t}</h2>
-                {c.lines.map((l) =>
-                  l.href ? (
-                    <a key={l.v} href={l.href} className="block font-display font-semibold text-lg md:text-xl mt-2 text-moss hover:text-ink transition-colors duration-300 break-all">
-                      {l.v}
-                    </a>
-                  ) : (
-                    <p key={l.v} className="font-display font-semibold text-lg md:text-xl mt-2">{l.v}</p>
-                  )
+                {c.href ? (
+                  <a href={c.href} className="block font-display font-semibold text-lg md:text-xl mt-2 text-moss hover:text-ink transition-colors duration-300 break-all">
+                    {c.v}
+                  </a>
+                ) : (
+                  <p className="font-display font-semibold text-lg md:text-xl mt-2">{c.v}</p>
                 )}
-                <p className="mt-3 text-sm leading-relaxed text-ink/55">{c.note}</p>
+                <p className="mt-3 text-sm leading-relaxed text-ink/55 flex-1">{c.note}</p>
+                {c.t === "Телефон и мессенджеры" && (
+                  <div className="mt-5 flex gap-2.5">
+                    {([["telegram", "Telegram"], ["whatsapp", "WhatsApp"], ["viber", "Viber"]] as [IconName, string][]).map(([ic, n]) => (
+                      <a
+                        key={n}
+                        href="tel:+375445156922"
+                        aria-label={`Написать в ${n}`}
+                        className="w-10 h-10 rounded-[4px] border border-ink/15 flex items-center justify-center text-moss hover:bg-moss hover:text-white hover:border-moss transition-all duration-300"
+                      >
+                        <Icon name={ic} size={18} />
+                      </a>
+                    ))}
+                  </div>
+                )}
               </Reveal>
             ))}
           </div>
-
-          {/* мессенджеры строкой */}
-          <Reveal delay={200} className="mt-6 flex flex-wrap items-center gap-3">
-            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink/45 mr-2">Мессенджеры:</span>
-            {([["telegram", "Telegram"], ["viber", "Viber"], ["whatsapp", "WhatsApp"]] as [IconName, string][]).map(([ic, n]) => (
-              <a key={n} href="tel:+375445156922" className="inline-flex items-center gap-2 border border-ink/15 rounded-[4px] px-4 py-2.5 text-sm font-semibold hover:border-moss hover:text-moss transition-all duration-300">
-                <Icon name={ic} size={18} className="text-moss" /> {n}
-              </a>
-            ))}
-          </Reveal>
         </div>
       </section>
 
@@ -93,7 +96,7 @@ export default function Contacts() {
           <Reveal className="rounded-[6px] border border-ink/12 bg-white p-7 md:p-9">
             <div className="flex items-center gap-3">
               <span className="w-11 h-11 rounded-[4px] bg-moss/10 text-moss flex items-center justify-center"><Icon name="clock" size={22} /></span>
-              <h2 className="display-3">Режим работы</h2>
+              <h2 className="display-3">Когда работаем</h2>
             </div>
             <dl className="mt-6 divide-y divide-ink/8">
               {SCHEDULE.map(([d, h]) => (
@@ -105,13 +108,10 @@ export default function Contacts() {
             </dl>
           </Reveal>
           <Reveal delay={120} className="rounded-[6px] bg-olive text-ink p-7 md:p-9 flex flex-col justify-center">
-            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink/55">Про субботу</span>
-            <p className="display-3 mt-4 leading-relaxed">
-              Суббота — день диагностик и встреч с собственниками, которые не могут в будни.
-            </p>
+            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink/55">Почему суббота выходной</span>
+            <p className="display-3 mt-4 leading-relaxed">Потому что маркетинг – это марафон, не спринт.</p>
             <p className="mt-4 text-sm leading-relaxed text-ink/70">
-              По предварительной договорённости: созвон или встреча в офисе. В остальном команда отдыхает — система строится
-              не количеством часов, а их качеством.
+              Команда должна отдыхать, иначе начнёт ошибаться. А ошибки стоят дороже, чем лишний день простоя.
             </p>
           </Reveal>
         </div>
@@ -120,7 +120,7 @@ export default function Contacts() {
       {/* соцсети */}
       <section className="bg-white section-pad pt-0 md:pt-0">
         <div className="wrap">
-          <SectionHead code="Соцсети" title={<>Где нас <span className="text-moss">читать</span></>} />
+          <SectionHead code="Соцсети" title={<>Сергей Грузер <span className="text-moss">лично</span></>} />
           <div className="grid sm:grid-cols-2 gap-6 mt-8 max-w-3xl">
             {SOCIALS.map((s, i) => (
               <Reveal key={s.t} delay={i * 100}>
@@ -130,10 +130,12 @@ export default function Contacts() {
                   </span>
                   <div className="flex-1">
                     <p className="font-semibold flex items-center gap-2">
-                      {s.t}
+                      {s.t}: <span className="font-mono text-sm text-moss">{s.handle}</span>
                       <Icon name="arrow-right" size={16} className="text-moss opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300" />
                     </p>
-                    <p className="mt-1.5 text-sm text-ink/55 leading-relaxed">{s.d}</p>
+                    <p className="mt-1.5 text-sm text-ink/55 leading-relaxed">
+                      Пишу про маркетинг без глянца, делюсь опытом, показываю изнанку проектов. Подписывайтесь, если интересен подход.
+                    </p>
                   </div>
                 </a>
               </Reveal>
@@ -146,7 +148,12 @@ export default function Contacts() {
       <section className="relative bg-ink noise grid-dark section-pad overflow-hidden">
         <div className="wrap relative z-10 grid lg:grid-cols-[1fr_1.05fr] gap-10 lg:gap-14 items-start">
           <div>
-            <SectionHead dark code="Заявка" title={<>Оставьте заявку — <span className="text-olive">вернёмся в течение дня</span></>} sub="Расскажите пару слов о компании: на диагностике разберём вашу воронку и честно скажем, есть ли потенциал для системы." />
+            <SectionHead
+              dark
+              code="Заявка"
+              title={<>Хотите начать <span className="text-olive">с диагностики?</span></>}
+              sub="30 минут, бесплатно, без обязательств. Разберём вашу ситуацию и скажем, сможем ли помочь."
+            />
             <Reveal delay={150}>
               <div className="mt-8 rounded-[6px] border border-white/12 bg-white/[0.04] p-6 space-y-3.5">
                 {[
@@ -160,6 +167,7 @@ export default function Contacts() {
                   </p>
                 ))}
               </div>
+              <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.2em] text-olive">Бесплатно. 30 минут. Без обязательств.</p>
             </Reveal>
           </div>
           <Reveal delay={200}>
